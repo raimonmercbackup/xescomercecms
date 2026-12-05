@@ -41,7 +41,7 @@ const ArtworkPeace: React.FC<ArtworkPeaceProps> = ({ id }) => {
                 <div key={index}>
                   <img
                     className="w-full h-auto block object-contain"
-                    src={image}
+                    src={typeof image === "string" ? image : image.src}
                     alt={`${artwork.name} - ${index}`}
                   />
                 </div>
@@ -50,7 +50,10 @@ const ArtworkPeace: React.FC<ArtworkPeaceProps> = ({ id }) => {
           ) : (
             <img
               className="w-full mb-[15px] h-auto block object-contain"
-              src={artwork.images?.length === 1? artwork.images[0] : artwork.thumbnail}
+              src={(() => {
+                const image = artwork.images?.length === 1 ? artwork.images[0] : artwork.thumbnail;
+                return typeof image === "string" ? image : image.src;
+              })()}
               alt={artwork.name}
             />
           )}

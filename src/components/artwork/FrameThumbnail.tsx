@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import diapo from "../../assets/diapositiva.png";
 import { useTranslation } from "react-i18next";
+import type { ImageSource } from "../../types";
 
 interface FrameThumbnailProps {
   name: string;
-  imageUrl: string;
+  imageUrl: ImageSource;
   onClick: () => void;
   isBig: boolean;
   subtitle?: string;
@@ -13,6 +13,7 @@ interface FrameThumbnailProps {
 const FrameThumbnail: React.FC<FrameThumbnailProps> = ({ name, imageUrl, onClick, isBig, subtitle = null }) => {
   const [hovered, setHovered] = useState(false);
   const { t } = useTranslation();
+  const imageSrc = typeof imageUrl === "string" ? imageUrl : imageUrl.src;
   const topClass = isBig ? "top-[240px]" : "top-[15px]";
   const isTranslationKey = name.includes('.');
   const displayName = isTranslationKey ? t(name) : name;
@@ -21,14 +22,14 @@ const FrameThumbnail: React.FC<FrameThumbnailProps> = ({ name, imageUrl, onClick
       className={`relative bg-cover bg-center cursor-pointer mx-auto ${
         isBig ? "w-[290px] h-[290px] md:w-[290px] md:h-[290px]" : "w-[150px] h-[150px] md:w-[220px] md:h-[220px]"
       }`}
-      style={{ backgroundImage: `url(${diapo})` }}
+      style={{ backgroundImage: "url(/assets/diapositiva.png)" }}
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
       <div className="absolute top-[27%] left-1/2 -translate-x-1/2 z-10">
         <img
-          src={imageUrl}
+          src={imageSrc}
           alt={name}
           className={`object-cover object-center transition-all duration-300
             ${hovered ? "filter brightness-150" : ""}

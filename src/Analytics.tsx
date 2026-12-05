@@ -1,7 +1,9 @@
+'use client'
+
 import { useEffect } from 'react';
 
-const GTM_ID = import.meta.env.VITE_GTM_ID;
-const GA_ID = import.meta.env.VITE_GA_ID;
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 export const Analytics = () => {
   useEffect(() => {

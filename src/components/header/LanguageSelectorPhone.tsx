@@ -12,7 +12,7 @@ const LanguageSelectorPhone: React.FC<LanguageSelectorPhoneProps> = ({ brightnes
     i18n.changeLanguage(lang);
   };
 
-  const languages = ["cat", "es", "en"]; // you can add more languages here
+  const languages = ["cat", "es", "en", "fr"];
   const currentLang = i18n.language;
 
   return (

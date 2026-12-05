@@ -1,13 +1,10 @@
 import { Video } from '../types';
-import videoData from './VideoData';
 
 export class VideoManager {
     private static instance: VideoManager | null = null;
-    private videos: { [id: string]: Video };
+    private videos: Record<string, Video> = {};
 
-    private constructor() {
-        this.videos = this.loadVideos();
-    }
+    private constructor() {}
 
     public static getInstance(): VideoManager {
         if (this.instance === null) {
@@ -16,11 +13,8 @@ export class VideoManager {
         return this.instance;
     }
 
-    /**
-     * Loads and converts all news items into proper types.
-     */
-    private loadVideos(): { [id: string]: Video } {
-        return videoData;
+    setData(videos: Record<string, Video>): void {
+        this.videos = videos;
     }
 
     getById(id: string): Video | null {

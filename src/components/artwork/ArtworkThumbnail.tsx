@@ -28,7 +28,10 @@ const ArtworkThumbnail: React.FC<ArtworkThumbnailProps> = ({ id, setOpenPopup })
                 <h2><i>{artwork.name}</i></h2>
             </div>
             <div className="image-content">
-                <img src={artwork.thumbnail} alt={artwork.name} />
+                <img
+                    src={typeof artwork.thumbnail === "string" ? artwork.thumbnail : artwork.thumbnail.src}
+                    alt={artwork.name}
+                />
             </div>
         </div>
     );

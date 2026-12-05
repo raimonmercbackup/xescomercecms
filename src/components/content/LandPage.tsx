@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import heartImage from "../../assets/heart.png";
-import backgroundImage from "../../assets/taller.jpg";
+import { useSiteSettings } from "../../data/SiteSettingsContext";
 
 interface LandPageProps {
   setIsLandPage: React.Dispatch<React.SetStateAction<boolean>>;
@@ -13,6 +12,7 @@ const LandPage: React.FC<LandPageProps> = ({
   returnLandPage,
   setReturnLandPage,
 }) => {
+  const settings = useSiteSettings();
   const [scale, setScale] = useState(returnLandPage ? 10 : 1);
 
   const handleOnClick = () => {
@@ -35,7 +35,7 @@ const LandPage: React.FC<LandPageProps> = ({
   }, [returnLandPage]);
 
   const backgroundStyles = {
-    backgroundImage: `url(${backgroundImage})`,
+    backgroundImage: `url(${settings.landingBackground})`,
     backgroundColor: `rgba(0, 0, 0, ${scale / 10})`,
     filter: `brightness(${1 - scale / 10})`,
     transition: "background-color 2s ease-in-out, filter 2s ease-in-out",
@@ -53,7 +53,7 @@ const LandPage: React.FC<LandPageProps> = ({
       style={backgroundStyles}
     >
       <img
-        src={heartImage}
+        src={settings.heartImage}
         alt="Floating Center Image"
         className={`object-contain ${animationClass}`}
         onClick={handleOnClick}

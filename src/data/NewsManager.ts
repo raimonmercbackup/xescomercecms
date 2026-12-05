@@ -1,13 +1,10 @@
 import { News } from '../types';
-import newsData from './NewsData';
 
 export class NewsManager {
     private static instance: NewsManager | null = null;
-    private news: { [id: string]: News };
+    private news: Record<string, News> = {};
 
-    private constructor() {
-        this.news = this.loadNews();
-    }
+    private constructor() {}
 
     public static getInstance(): NewsManager {
         if (this.instance === null) {
@@ -16,21 +13,8 @@ export class NewsManager {
         return this.instance;
     }
 
-    /**
-     * Loads and converts all news items into proper types.
-     */
-    private loadNews(): { [id: string]: News } {
-        const newsObj: { [id: string]: News } = {};
-        for (const id in newsData) {
-            if (Object.prototype.hasOwnProperty.call(newsData, id)) {
-                const data = newsData[id];
-                newsObj[id] = {
-                    ...data,
-                    ...(data.date && { date: new Date(data.date) })
-                };
-            }
-        }
-        return newsObj;
+    setData(news: Record<string, News>): void {
+        this.news = news;
     }
 
     getById(id: string): News | null {

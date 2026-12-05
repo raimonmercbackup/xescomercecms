@@ -1,13 +1,12 @@
+'use client'
+
 import Main from './components/Main';
-import './App.css';
 import { useState, useEffect, useRef } from "react";
 import ContentPopup from "./components/artwork/ContentPopup";
 import LandPage from "./components/content/LandPage";
 import Header from "./components/header/Header";
-import { Helmet } from "react-helmet-async";
-import { useTranslation } from "react-i18next";
 import { useNavigate } from 'react-router-dom';
-import '@styles/variables.css';
+import SiteMetadata from "./components/SiteMetadata";
 
 function App() {
   const [isLandPage, setIsLandPage] = useState(true);
@@ -16,7 +15,6 @@ function App() {
   const [goToTab, setGoToTab] = useState<string>("");
   const [openPopup, setOpenPopup] = useState<string | null>(null);
   const touchStartRef = useRef<number | null>(null);
-  const { t } = useTranslation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -83,21 +81,7 @@ function App() {
 
   return (
     <>
-      <Helmet>
-        <title>Xesco Mercé</title>
-        <meta name="description" content={t('metadata.description')} />
-
-        <meta property="og:title" content="Xesco Mercé" />
-        <meta property="og:description" content={t('metadata.description')} />
-        <meta property="og:image" content="https://www.xescomerce.com/thumbnail.jpg" />
-        <meta property="og:url" content="https://www.xescomerce.com" />
-        <meta property="og:type" content="website" />
-
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Xesco Mercé" />
-        <meta name="twitter:description" content={t('metadata.description')} />
-        <meta name="twitter:image" content="https://www.xescomerce.com/thumbnail.jpg" />
-      </Helmet>
+      <SiteMetadata />
       <div
         style={{
           width: '100%',

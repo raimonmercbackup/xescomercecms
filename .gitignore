@@ -11,6 +11,17 @@ node_modules
 dist
 dist-ssr
 *.local
+.next
+/media
+/payload.db
+/payload.db-shm
+/payload.db-wal
+*.tsbuildinfo
+.payload-seed.mjs
+
+# Local environment files
+.env*
+!.env.example
 
 # Editor directories and files
 .vscode/*

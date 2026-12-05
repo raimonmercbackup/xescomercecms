@@ -3,22 +3,8 @@ import { useTranslation } from "react-i18next";
 import FrameThumbnail from "../artwork/FrameThumbnail";
 import { GalleryManager } from '../../data/GalleryManager';
 import { VideoManager } from '../../data/VideoManager';
-import { photos } from '../../assets/photos/photos';
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useLocation } from 'react-router-dom';
-
-const thumbnails = {
-  "accions" : {"name": "thumbnails.accions", "image": photos.accions.samurais.samurais1},
-  "cartells" : {"name": "thumbnails.cartells", "image": photos.cartells.cartell2},
-  "escultures" : {"name": "thumbnails.escultures", "image": photos.escultura.m.m1},
-  "experiments" : {"name": "thumbnails.experiments", "image": photos.experiments.totes.totes1},
-  "gransformats" : {"name": "thumbnails.gransformats", "image": photos.gransFormats.gf6.gf6},
-  "instalacions" : {"name": "thumbnails.instalacions", "image": photos.instalacions.boig.boig1},
-  "murals" : {"name": "thumbnails.murals", "image": photos.murals.pilota.pilota1},
-  "publicacions" : {"name": "thumbnails.publicacions", "image": photos.publicacions.pub1},
-  "series" : {"name": "thumbnails.series", "image": photos.series.diccionari.diccionari1},
-  "videos" : {"name": "thumbnails.videos", "image": photos.videos.videoPortada},
-}
 
 interface GalleryProps {
   setOpenPopup: React.Dispatch<React.SetStateAction<string | null>>;
@@ -29,6 +15,7 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
   const { t } = useTranslation();
   const galleryManager = GalleryManager.getInstance();
   const videoManager = VideoManager.getInstance();
+  const categories = galleryManager.getCategories();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -100,7 +87,9 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
                   {t("gallery.back")}
                 </button>
               </div>
-              <p className="flex-grow text-[20px] md:text-[25px] text-center mb-[20px]">{t(thumbnails[selectedCategory as keyof typeof thumbnails]?.name ?? "")}</p>
+              <p className="flex-grow text-[20px] md:text-[25px] text-center mb-[20px]">
+                {t(categories.find((category) => category.slug === selectedCategory)?.name ?? selectedCategory)}
+              </p>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 w-max mx-auto">
                 {(() => {
                   if (selectedCategory === "videos") {
@@ -146,12 +135,12 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
               transition={{ duration: 0.6 }}
               className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 w-max mx-auto"
             >
-              {Object.entries(thumbnails).map(([name, thumbnail]) => (
+              {categories.map((category) => (
                 <FrameThumbnail
-                  key={name}
-                  name={thumbnail.name}
-                  imageUrl={thumbnail.image}
-                  onClick={() => handleSelectCategory(name)}
+                  key={category.slug}
+                  name={category.name}
+                  imageUrl={category.thumbnail}
+                  onClick={() => handleSelectCategory(category.slug)}
                   isBig={false}
                 />
               ))}

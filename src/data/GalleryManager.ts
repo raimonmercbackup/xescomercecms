@@ -1,13 +1,12 @@
 import { Artwork } from '../types';
-import artworks from './GalleryData';
+import { GalleryCategory } from '../types';
 
 export class GalleryManager {
     private static instance: GalleryManager | null = null;
-    private artworks: { [id: string]: Artwork };
+    private artworks: Record<string, Artwork> = {};
+    private categories: GalleryCategory[] = [];
 
-    private constructor() {
-        this.artworks = this.loadArtworks();
-    }
+    private constructor() {}
 
     public static getInstance(): GalleryManager {
         if (this.instance === null) {
@@ -16,8 +15,13 @@ export class GalleryManager {
         return this.instance;
     }
 
-    private loadArtworks(): { [id: string]: Artwork } {
-        return artworks;
+    setData(artworks: Record<string, Artwork>, categories: GalleryCategory[]): void {
+        this.artworks = artworks;
+        this.categories = categories;
+    }
+
+    getCategories(): GalleryCategory[] {
+        return this.categories;
     }
 
     getById(id: string): Artwork | null {
@@ -26,21 +30,21 @@ export class GalleryManager {
 
     getIdByName(name: string): string | null {
         const foundEntry = Object.entries(this.artworks).find(
-            ([_, artwork]) => artwork.name.toLowerCase() === name.toLowerCase()
+            ([, artwork]) => artwork.name.toLowerCase() === name.toLowerCase()
         );
         return foundEntry ? foundEntry[0] : null;
     }
     
     getIdsByType(type: string): string[] {
         return Object.entries(this.artworks)
-            .filter(([_, artwork]) => artwork.type.toLowerCase() === type.toLowerCase())
-            .map(([id, _]) => id);
+            .filter(([, artwork]) => artwork.type.toLowerCase() === type.toLowerCase())
+            .map(([id]) => id);
     }
     
     getIdsByYear(year: number): string[] {
         return Object.entries(this.artworks)
-            .filter(([_, artwork]) => artwork.year === year)
-            .map(([id, _]) => id);
+            .filter(([, artwork]) => artwork.year === year)
+            .map(([id]) => id);
     }
     
     getAllArtworkIds(): string[] {
@@ -56,8 +60,8 @@ export class GalleryManager {
 
     getRandomArtworkByTypeKey(type: string): string | null {
         const keysByType = Object.entries(this.artworks)
-            .filter(([_, artwork]) => artwork.type.toLowerCase() === type.toLowerCase())
-            .map(([key, _]) => key);
+            .filter(([, artwork]) => artwork.type.toLowerCase() === type.toLowerCase())
+            .map(([key]) => key);
         
         if (keysByType.length === 0) return null;
         const randomIndex = Math.floor(Math.random() * keysByType.length);

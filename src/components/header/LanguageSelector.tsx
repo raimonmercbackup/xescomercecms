@@ -8,7 +8,9 @@ interface LanguageSelectorProps {
 const LanguageSelector: React.FC<LanguageSelectorProps> = ({brightness}) => {
   const { i18n } = useTranslation();
 
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [windowWidth, setWindowWidth] = useState(
+    typeof window === "undefined" ? 1024 : window.innerWidth
+  );
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -20,7 +22,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({brightness}) => {
     i18n.changeLanguage(lang);
   };
 
-  const languages = ["cat", "es", "en"]; //, "fr"
+  const languages = ["cat", "es", "en", "fr"];
   const currentLang = i18n.language;
 
   if (windowWidth < 768) {

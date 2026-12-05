@@ -1,0 +1,364 @@
+import { getPayload } from 'payload'
+import config from '../src/payload.config'
+import artworks from '../src/data/GalleryData'
+import news from '../src/data/NewsData'
+import videos from '../src/data/VideoData'
+import { categoryPhotos } from '../src/data/StaticSiteData'
+import catTranslations from '../public/locales/cat/translation.json'
+import esTranslations from '../public/locales/es/translation.json'
+import enTranslations from '../public/locales/en/translation.json'
+import frTranslations from '../public/locales/fr/translation.json'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+
+const locales = ['cat', 'es', 'en', 'fr'] as const
+type Locale = (typeof locales)[number]
+
+const translations = {
+  cat: catTranslations,
+  es: esTranslations,
+  en: enTranslations,
+  fr: frTranslations,
+}
+
+const staticMedia = {
+  aboutImage: '/src/assets/photos/about/xescomerce_sobremi_03.jpg',
+  landingBackground: '/src/assets/taller.jpg',
+  heartImage: '/src/assets/heart.png',
+  cvFile: '/src/assets/cv/XescoMercéCV2025.pdf',
+}
+
+function isTranslationKey(value: unknown): value is string {
+  return typeof value === 'string' && /^(assets|newsletter|thumbnails|metadata)\./.test(value)
+}
+
+function translate(value: string | undefined, locale: Locale): string {
+  if (!value) return ''
+  if (!isTranslationKey(value)) return value
+
+  const resolve = (currentLocale: Locale) =>
+    value.split('.').reduce<unknown>((current, key) => {
+      if (typeof current !== 'object' || current === null || !(key in current)) {
+        return undefined
+      }
+      return (current as Record<string, unknown>)[key]
+    }, translations[currentLocale])
+
+  const translated = resolve(locale)
+  if (typeof translated === 'string') return translated
+
+  const fallback = resolve('cat')
+  return typeof fallback === 'string' ? fallback : value
+}
+
+function sourcePath(assetPath: string): string {
+  const relativePath = assetPath.replace(/^\/+/, '')
+  if (!relativePath.startsWith('src/assets/')) {
+    throw new Error(`Unexpected legacy asset path: ${assetPath}`)
+  }
+
+  const absolutePath = path.resolve(process.cwd(), relativePath)
+  if (!existsSync(absolutePath)) {
+    throw new Error(`Legacy asset is missing: ${absolutePath}`)
+  }
+  return absolutePath
+}
+
+async function findDocument(payload: Awaited<ReturnType<typeof getPayload>>, collection: string, slug: string) {
+  const result = await payload.find({
+    collection,
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    where: {
+      slug: {
+        equals: slug,
+      },
+    },
+  })
+  return result.docs[0]
+}
+
+async function ensureMedia(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  assetPath: string,
+  alt: string,
+) {
+  const absolutePath = sourcePath(assetPath)
+  const legacyPath = path.relative(process.cwd(), absolutePath).replace(/\\/g, '/')
+  const result = await payload.find({
+    collection: 'media',
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    where: {
+      legacyPath: {
+        equals: legacyPath,
+      },
+    },
+  })
+
+  if (result.docs[0]) return result.docs[0].id
+
+  const media = await payload.create({
+    collection: 'media',
+    data: {
+      alt,
+      legacyPath,
+    },
+    filePath: absolutePath,
+  })
+  return media.id
+}
+
+async function createLocalizedDocument(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  collection: 'categories' | 'artworks' | 'news' | 'videos',
+  slug: string,
+  sharedData: Record<string, unknown>,
+  localizedData: Record<Locale, Record<string, unknown>>,
+) {
+  let existing = await findDocument(payload, collection, slug)
+  if (!existing) {
+    existing = await payload.create({
+      collection,
+      data: {
+        ...sharedData,
+        ...localizedData.cat,
+        slug,
+      },
+      locale: 'cat',
+    })
+  }
+
+  for (const locale of locales) {
+    if (locale === 'cat') continue
+    const localizedResult = await payload.find({
+      collection,
+      depth: 0,
+      fallbackLocale: false,
+      limit: 1,
+      locale,
+      overrideAccess: true,
+      where: {
+        slug: {
+          equals: slug,
+        },
+      },
+    })
+    const localizedRecord = localizedResult.docs[0] as Record<string, unknown> | undefined
+    const needsMigration =
+      !localizedRecord?.name ||
+      Object.keys(localizedData[locale]).some((field) =>
+        isTranslationKey(localizedRecord?.[field]),
+      )
+    if (!needsMigration) continue
+
+    await payload.update({
+      collection,
+      data: localizedData[locale],
+      id: existing.id,
+      locale,
+    })
+  }
+}
+
+export async function seedLegacy() {
+  const payload = await getPayload({ config })
+  try {
+    await seedAll(payload)
+  } finally {
+    await payload.destroy()
+  }
+}
+
+async function seedAll(payload: Awaited<ReturnType<typeof getPayload>>) {
+  const mediaIds = new Map<string, number | string>()
+
+  const mediaId = async (assetPath: string, alt: string) => {
+    const existing = mediaIds.get(assetPath)
+    if (existing) return existing
+    const id = await ensureMedia(payload, assetPath, alt)
+    mediaIds.set(assetPath, id)
+    return id
+  }
+
+  const categoryIds = new Map<string, number | string>()
+  for (const [order, [slug, thumbnail]] of Object.entries(categoryPhotos).entries()) {
+    const thumbnailUrl = typeof thumbnail === 'string' ? thumbnail : thumbnail.src
+    const imageId = await mediaId(thumbnailUrl, `${slug} category`)
+    await createLocalizedDocument(
+      payload,
+      'categories',
+      slug,
+      {
+        order,
+        thumbnail: imageId,
+      },
+      Object.fromEntries(
+        locales.map((locale) => [
+          locale,
+          {
+            name: translate(`thumbnails.${slug}`, locale),
+          },
+        ]),
+      ) as Record<Locale, Record<string, unknown>>,
+    )
+    const categoryId = (await findDocument(payload, 'categories', slug))?.id
+    if (categoryId === undefined) {
+      throw new Error(`Could not create category ${slug}.`)
+    }
+    categoryIds.set(slug, categoryId)
+  }
+
+  for (const [order, [slug, artwork]] of Object.entries(artworks).entries()) {
+    const thumbnailId = await mediaId(artwork.thumbnail, artwork.name)
+    const imageIds = await Promise.all(
+      (artwork.images ?? []).map((image) => mediaId(image, artwork.name)),
+    )
+    const categoryId = categoryIds.get(artwork.type)
+    if (categoryId === undefined) {
+      throw new Error(`Artwork ${slug} refers to unknown category ${artwork.type}.`)
+    }
+
+    await createLocalizedDocument(
+      payload,
+      'artworks',
+      slug,
+      {
+        category: categoryId,
+        dimensions: artwork.dimensions,
+        editor: artwork.editor,
+        images: imageIds,
+        location: artwork.location,
+        order,
+        published: true,
+        technique: artwork.technique,
+        thumbnail: thumbnailId,
+        year: String(artwork.year),
+      },
+      Object.fromEntries(
+        locales.map((locale) => [
+          locale,
+          {
+            name: translate(artwork.name, locale),
+            description: translate(artwork.description, locale),
+            dimensions: translate(artwork.dimensions, locale),
+            editor: translate(artwork.editor, locale),
+            location: translate(artwork.location, locale),
+            technique: translate(artwork.technique, locale),
+          },
+        ]),
+      ) as Record<Locale, Record<string, unknown>>,
+    )
+  }
+
+  for (const [order, [slug, item]] of Object.entries(news).entries()) {
+    const thumbnailId = await mediaId(item.thumbnail, item.name)
+    const imageIds = await Promise.all(
+      (item.images ?? []).map((image) => mediaId(image, item.name)),
+    )
+    await createLocalizedDocument(
+      payload,
+      'news',
+      slug,
+      {
+        date: item.date?.toISOString(),
+        images: imageIds,
+        location: item.location,
+        order,
+        published: true,
+        space: item.space,
+        thumbnail: thumbnailId,
+      },
+      Object.fromEntries(
+        locales.map((locale) => [
+          locale,
+          {
+            name: translate(item.name, locale),
+            subtitle: translate(item.subtitle, locale),
+            description: translate(item.description, locale),
+            location: translate(item.location, locale),
+            space: translate(item.space, locale),
+          },
+        ]),
+      ) as Record<Locale, Record<string, unknown>>,
+    )
+  }
+
+  for (const [order, [slug, item]] of Object.entries(videos).entries()) {
+    const thumbnailId = await mediaId(item.thumbnail, item.name)
+    await createLocalizedDocument(
+      payload,
+      'videos',
+      slug,
+      {
+        order,
+        thumbnail: thumbnailId,
+        url: item.url,
+      },
+      Object.fromEntries(
+        locales.map((locale) => [
+          locale,
+          {
+            name: translate(item.name, locale),
+            subtitle: translate(item.subtitle, locale),
+          },
+        ]),
+      ) as Record<Locale, Record<string, unknown>>,
+    )
+  }
+
+  const settingsMedia = {
+    aboutImage: await mediaId(staticMedia.aboutImage, 'Xesco Mercé portrait'),
+    landingBackground: await mediaId(staticMedia.landingBackground, 'Artist studio'),
+    heartImage: await mediaId(staticMedia.heartImage, 'Red heart'),
+    cvFile: await mediaId(staticMedia.cvFile, 'Xesco Mercé CV'),
+  }
+
+  for (const locale of locales) {
+    const currentSettings = await payload.findGlobal({
+      depth: 0,
+      fallbackLocale: false,
+      locale,
+      overrideAccess: true,
+      slug: 'siteSettings',
+    })
+    if (currentSettings.translations) continue
+
+    await payload.updateGlobal({
+      data: {
+        ...settingsMedia,
+        email: 'xescomb@gmail.com',
+        locationOne: 'Esplugues de Llobregat',
+        locationTwo: "Ivars d'Urgell",
+        locationOneUrl:
+          'https://www.google.com/maps/place/Esplugues+de+Llobregat,+Barcelona/@41.3780025,2.0686802,14z',
+        locationTwoUrl:
+          "https://www.google.com/maps/place/25260+Ivars+d'Urgell,+Lleida/@41.6789734,0.9773378,15z",
+        socialLinks: [
+          {
+            label: 'LinkedIn',
+            url: 'https://www.linkedin.com/in/xesco-merce-0b266610b',
+          },
+          {
+            label: 'Instagram',
+            url: 'https://www.instagram.com/xescomerce/',
+          },
+          {
+            label: 'Facebook',
+            url: 'https://www.facebook.com/xesco.merce/',
+          },
+        ],
+        metaDescription: translate('metadata.description', locale),
+        translations: translations[locale],
+      },
+      locale,
+      slug: 'siteSettings',
+    })
+  }
+
+  console.info(
+    `Legacy content imported: ${Object.keys(artworks).length} artworks, ${Object.keys(news).length} news items, ${Object.keys(videos).length} videos, and ${categoryIds.size} categories.`,
+  )
+}

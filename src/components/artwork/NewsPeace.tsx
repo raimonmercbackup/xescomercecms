@@ -47,7 +47,7 @@ const NewsPeace: React.FC<NewsPeaceProps> = ({ id }) => {
                 <div key={index}>
                   <img
                     className="w-full h-auto block object-contain"
-                    src={image}
+                    src={typeof image === "string" ? image : image.src}
                     alt={`${news.name} - ${index}`}
                   />
                 </div>
@@ -56,7 +56,7 @@ const NewsPeace: React.FC<NewsPeaceProps> = ({ id }) => {
           ) : (
             <img
               className="w-full mb-[15px] h-auto block object-contain"
-              src={news.thumbnail}
+              src={typeof news.thumbnail === "string" ? news.thumbnail : news.thumbnail.src}
               alt={news.name}
             />
           )}
