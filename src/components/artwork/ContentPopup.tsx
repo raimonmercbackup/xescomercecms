@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ArtworkPeace from './ArtworkPeace';
 import NewsPeace from './NewsPeace';
 import { GalleryManager } from '../../data/GalleryManager';
-import { NewsManager } from '../../data/NewsManager';
+import { useNewsSnapshot } from '../../data/NewsManager';
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from 'react-router-dom';
 
@@ -13,10 +13,10 @@ interface ContentPopupProps {
 
 const ContentPopup: React.FC<ContentPopupProps> = ({ id, onClose }) => {
   const galleryManager = GalleryManager.getInstance();
-  const newsManager = NewsManager.getInstance();
+  const { items: newsItems } = useNewsSnapshot()
   const { t } = useTranslation();
   const artwork = galleryManager.getById(id);
-  const news = newsManager.getById(id);
+  const news = newsItems[id] ?? null;
   const navigate = useNavigate();
   const location = useLocation();
 

@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "start": "next start",
     "seed:legacy": "node scripts/seedLegacy.mjs",
+    "seed:news": "node scripts/seedLegacy.mjs --news-only",
     "generate:importmap": "payload generate:importmap",
     "generate:types": "payload generate:types"
   },

@@ -29,6 +29,8 @@
     "description": "Consulta les últimes novetats",
     "date": "Data",
     "space": "Espai",
+    "loading": "Carregant les novetats...",
+    "loadError": "No s'han pogut carregar les novetats. Torneu-ho a provar més tard.",
     "news": {
       "new1": {
         "title" : "La lliga de la justícia poètica",

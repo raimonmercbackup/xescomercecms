@@ -29,6 +29,8 @@
     "description": "Check out the latest news",
     "date": "Date",
     "space": "Space",
+    "loading": "Loading news...",
+    "loadError": "News could not be loaded. Please try again later.",
     "news": {
       "new1": {
         "title" : "La lliga de la justícia poètica",

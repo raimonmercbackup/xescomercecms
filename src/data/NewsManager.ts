@@ -1,8 +1,17 @@
-import { News } from '../types';
+import { useSyncExternalStore } from 'react'
+import type { News } from '../types'
+
+export type NewsLoadStatus = 'loading' | 'ready' | 'error'
+
+export interface NewsSnapshot {
+    items: Record<string, News>
+    status: NewsLoadStatus
+}
 
 export class NewsManager {
     private static instance: NewsManager | null = null;
-    private news: Record<string, News> = {};
+    private snapshot: NewsSnapshot = { items: {}, status: 'loading' }
+    private listeners = new Set<() => void>()
 
     private constructor() {}
 
@@ -13,18 +22,31 @@ export class NewsManager {
         return this.instance;
     }
 
-    setData(news: Record<string, News>): void {
-        this.news = news;
+    subscribe = (listener: () => void): (() => void) => {
+        this.listeners.add(listener)
+        return () => this.listeners.delete(listener)
+    }
+
+    getSnapshot = (): NewsSnapshot => this.snapshot
+
+    setData(news: Record<string, News>, status: NewsLoadStatus = 'ready'): void {
+        this.snapshot = { items: news, status }
+        this.listeners.forEach((listener) => listener())
     }
 
     getById(id: string): News | null {
-        return this.news[id] || null;
+        return this.snapshot.items[id] || null;
     }
 
     /**
      * Returns all available news item IDs.
      */
     public getAllNewsIDs(): string[] {
-        return Object.keys(this.news);
+        return Object.keys(this.snapshot.items);
     }
+}
+
+export function useNewsSnapshot(): NewsSnapshot {
+    const manager = NewsManager.getInstance()
+    return useSyncExternalStore(manager.subscribe, manager.getSnapshot, manager.getSnapshot)
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import { NewsManager } from '../../data/NewsManager';
+import { useNewsSnapshot } from '../../data/NewsManager';
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import Slider from "react-slick";
@@ -12,8 +12,8 @@ interface NewsPeaceProps {
 }
 
 const NewsPeace: React.FC<NewsPeaceProps> = ({ id }) => {
-  const newsManager = NewsManager.getInstance();
-  const news = newsManager.getById(id);
+  const { items: newsItems } = useNewsSnapshot()
+  const news = newsItems[id] ?? null;
   const { t } = useTranslation();
 
   if (!news) return null;

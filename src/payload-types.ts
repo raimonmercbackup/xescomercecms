@@ -212,20 +212,31 @@ export interface Artwork {
   createdAt: string;
 }
 /**
+ * Create and manage news and exhibition announcements. Complete the Catalan title and description, add a cover image, and publish when ready.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news".
  */
 export interface News {
   id: number;
   name: string;
+  /**
+   * Generated from the title when this item is first created.
+   */
   slug: string;
   subtitle?: string | null;
+  /**
+   * Markdown is supported, including links and line breaks.
+   */
   description: string;
   thumbnail: number | Media;
   images?: (number | Media)[] | null;
   date?: string | null;
   location?: string | null;
   space?: string | null;
+  /**
+   * Optional tie-breaker for items with the same date.
+   */
   order: number;
   published: boolean;
   updatedAt: string;

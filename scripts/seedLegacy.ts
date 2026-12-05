@@ -128,6 +128,7 @@ async function createLocalizedDocument(
         slug,
       },
       locale: 'cat',
+      overrideAccess: true,
     })
   }
 
@@ -159,6 +160,7 @@ async function createLocalizedDocument(
       data: localizedData[locale],
       id: existing.id,
       locale,
+      overrideAccess: true,
     })
   }
 }
@@ -167,6 +169,27 @@ export async function seedLegacy() {
   const payload = await getPayload({ config })
   try {
     await seedAll(payload)
+  } finally {
+    await payload.destroy()
+  }
+}
+
+export async function seedNewsOnly() {
+  const payload = await getPayload({ config })
+  try {
+    const mediaIds = new Map<string, number | string>()
+    const mediaId = async (assetPath: string, alt: string) => {
+      const existing = mediaIds.get(assetPath)
+      if (existing) return existing
+      const id = await ensureMedia(payload, assetPath, alt)
+      mediaIds.set(assetPath, id)
+      return id
+    }
+
+    const imported = await seedNewsItems(payload, mediaId, true)
+    console.info(
+      `News import complete: ${imported} imported, ${Object.keys(news).length - imported} existing items left unchanged.`,
+    )
   } finally {
     await payload.destroy()
   }
@@ -253,38 +276,7 @@ async function seedAll(payload: Awaited<ReturnType<typeof getPayload>>) {
     )
   }
 
-  for (const [order, [slug, item]] of Object.entries(news).entries()) {
-    const thumbnailId = await mediaId(item.thumbnail, item.name)
-    const imageIds = await Promise.all(
-      (item.images ?? []).map((image) => mediaId(image, item.name)),
-    )
-    await createLocalizedDocument(
-      payload,
-      'news',
-      slug,
-      {
-        date: item.date?.toISOString(),
-        images: imageIds,
-        location: item.location,
-        order,
-        published: true,
-        space: item.space,
-        thumbnail: thumbnailId,
-      },
-      Object.fromEntries(
-        locales.map((locale) => [
-          locale,
-          {
-            name: translate(item.name, locale),
-            subtitle: translate(item.subtitle, locale),
-            description: translate(item.description, locale),
-            location: translate(item.location, locale),
-            space: translate(item.space, locale),
-          },
-        ]),
-      ) as Record<Locale, Record<string, unknown>>,
-    )
-  }
+  await seedNewsItems(payload, mediaId)
 
   for (const [order, [slug, item]] of Object.entries(videos).entries()) {
     const thumbnailId = await mediaId(item.thumbnail, item.name)
@@ -361,4 +353,50 @@ async function seedAll(payload: Awaited<ReturnType<typeof getPayload>>) {
   console.info(
     `Legacy content imported: ${Object.keys(artworks).length} artworks, ${Object.keys(news).length} news items, ${Object.keys(videos).length} videos, and ${categoryIds.size} categories.`,
   )
+}
+
+async function seedNewsItems(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  mediaId: (assetPath: string, alt: string) => Promise<number | string>,
+  skipExisting = false,
+) {
+  let imported = 0
+
+  for (const [order, [slug, item]] of Object.entries(news).entries()) {
+    if (skipExisting && (await findDocument(payload, 'news', slug))) continue
+
+    const thumbnailId = await mediaId(item.thumbnail, item.name)
+    const imageIds = await Promise.all(
+      (item.images ?? []).map((image) => mediaId(image, item.name)),
+    )
+    await createLocalizedDocument(
+      payload,
+      'news',
+      slug,
+      {
+        date: item.date?.toISOString(),
+        images: imageIds,
+        location: item.location,
+        order,
+        published: true,
+        space: item.space,
+        thumbnail: thumbnailId,
+      },
+      Object.fromEntries(
+        locales.map((locale) => [
+          locale,
+          {
+            name: translate(item.name, locale),
+            subtitle: translate(item.subtitle, locale),
+            description: translate(item.description, locale),
+            location: translate(item.location, locale),
+            space: translate(item.space, locale),
+          },
+        ]),
+      ) as Record<Locale, Record<string, unknown>>,
+    )
+    imported += 1
+  }
+
+  return imported
 }

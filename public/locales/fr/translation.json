@@ -25,6 +25,8 @@
     },
     "newsletter": {
       "descripcio": "Descripció de les noticies asd asd asd as sd sfffsd a",
+      "loading": "Chargement des actualités...",
+      "loadError": "Impossible de charger les actualités. Veuillez réessayer plus tard.",
       "news": {
         "1": "News 1"
       }
