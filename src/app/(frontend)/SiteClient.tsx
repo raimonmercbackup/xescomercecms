@@ -12,11 +12,14 @@ import { VideoManager } from '@/data/VideoManager'
 import videos from '@/data/VideoData'
 import { staticSiteSettings } from '@/data/StaticSiteData'
 import type { Artwork, GalleryCategory, News } from '@/types'
+import {
+  normalizeSiteLocale,
+  toHtmlLanguage,
+  writeSiteLocaleCookie,
+} from '@/utils/siteLocale'
 import App from '@/App'
 
 VideoManager.getInstance().setData(videos)
-
-const supportedLocales = ['cat', 'es', 'en', 'fr'] as const
 
 function isNewsResponse(value: unknown): value is { news: Record<string, News> } {
   return (
@@ -53,11 +56,14 @@ export default function SiteClient() {
   }, [])
 
   useEffect(() => {
+    const locale = normalizeSiteLocale(i18n.language)
+    document.documentElement.lang = toHtmlLanguage(locale)
+    writeSiteLocaleCookie(i18n.language)
+  }, [i18n.language])
+
+  useEffect(() => {
     const controller = new AbortController()
-    const requestedLocale = i18n.language.split('-')[0]
-    const locale = supportedLocales.includes(requestedLocale as (typeof supportedLocales)[number])
-      ? requestedLocale
-      : 'cat'
+    const locale = normalizeSiteLocale(i18n.language)
 
     fetch(`/api/news-content?locale=${locale}`, {
       cache: 'no-store',
@@ -87,10 +93,7 @@ export default function SiteClient() {
 
   useEffect(() => {
     const controller = new AbortController()
-    const requestedLocale = i18n.language.split('-')[0]
-    const locale = supportedLocales.includes(requestedLocale as (typeof supportedLocales)[number])
-      ? requestedLocale
-      : 'cat'
+    const locale = normalizeSiteLocale(i18n.language)
 
     fetch(`/api/gallery-content?locale=${locale}`, {
       cache: 'no-store',

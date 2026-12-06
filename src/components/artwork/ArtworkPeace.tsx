@@ -2,6 +2,7 @@ import React from "react";
 import { useGallerySnapshot } from '../../data/GalleryManager';
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -86,7 +87,7 @@ const ArtworkPeace: React.FC<ArtworkPeaceProps> = ({ id }) => {
           <p className="my-2 text-gray-700">
             <strong className="text-gray-900">{t('assets.terms.year')}:</strong> {artwork.year}
           </p>
-          <ReactMarkdown rehypePlugins={[rehypeRaw]}>
+          <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
             {t(artwork.description)}
           </ReactMarkdown>
         </div>

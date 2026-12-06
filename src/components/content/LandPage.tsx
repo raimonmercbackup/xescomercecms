@@ -32,7 +32,7 @@ const LandPage: React.FC<LandPageProps> = ({
     }, 2000);
 
     return () => clearTimeout(timeoutId);
-  }, [returnLandPage]);
+  }, [returnLandPage, setReturnLandPage]);
 
   const backgroundStyles = {
     backgroundImage: `url(${settings.landingBackground})`,

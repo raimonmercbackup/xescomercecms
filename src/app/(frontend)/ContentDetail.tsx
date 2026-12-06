@@ -1,0 +1,190 @@
+import ReactMarkdown from 'react-markdown'
+import rehypeRaw from 'rehype-raw'
+import rehypeSanitize from 'rehype-sanitize'
+import type { PublicDetail } from '@/data/publicContent'
+import type { SiteLocale } from '@/utils/siteLocale'
+import type { Media } from '@/payload-types'
+
+interface ContentDetailProps {
+  content: PublicDetail
+  locale: SiteLocale
+}
+
+const labels = {
+  cat: {
+    backToGallery: 'Torna a la galeria',
+    backToNews: 'Torna a les notícies',
+    date: 'Data',
+    dimensions: 'Dimensions',
+    editor: 'Editor',
+    location: 'Lloc',
+    space: 'Espai',
+    technique: 'Tècnica',
+    year: 'Any',
+  },
+  es: {
+    backToGallery: 'Volver a la galería',
+    backToNews: 'Volver a las noticias',
+    date: 'Fecha',
+    dimensions: 'Dimensiones',
+    editor: 'Editor',
+    location: 'Lugar',
+    space: 'Espacio',
+    technique: 'Técnica',
+    year: 'Año',
+  },
+  en: {
+    backToGallery: 'Back to gallery',
+    backToNews: 'Back to news',
+    date: 'Date',
+    dimensions: 'Dimensions',
+    editor: 'Editor',
+    location: 'Location',
+    space: 'Venue',
+    technique: 'Technique',
+    year: 'Year',
+  },
+  fr: {
+    backToGallery: 'Retour à la galerie',
+    backToNews: 'Retour aux actualités',
+    date: 'Date',
+    dimensions: 'Dimensions',
+    editor: 'Éditeur',
+    location: 'Lieu',
+    space: 'Espace',
+    technique: 'Technique',
+    year: 'Année',
+  },
+} satisfies Record<SiteLocale, Record<string, string>>
+
+const dateLocales: Record<SiteLocale, string> = {
+  cat: 'ca-ES',
+  es: 'es-ES',
+  en: 'en-GB',
+  fr: 'fr-FR',
+}
+
+function getMediaUrl(value: number | Media): string | null {
+  return typeof value === 'object' && typeof value.url === 'string' ? value.url : null
+}
+
+function formatDate(value: string | null | undefined, locale: SiteLocale): string | null {
+  if (!value) return null
+
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat(dateLocales[locale], { dateStyle: 'long' }).format(date)
+}
+
+export default function ContentDetail({ content, locale }: ContentDetailProps) {
+  const isNews = content.kind === 'news'
+  const item = content.item
+  const text = labels[locale]
+  const images = (item.images ?? [])
+    .map(getMediaUrl)
+    .filter((image): image is string => image !== null)
+  const thumbnail = getMediaUrl(item.thumbnail)
+  const displayedImages = images.length > 0 ? images : thumbnail ? [thumbnail] : []
+  const backHref = isNews ? '/news' : `/${content.category.slug}`
+  const backLabel = isNews ? text.backToNews : text.backToGallery
+
+  return (
+    <div className="min-h-screen bg-[#FAF9F6] text-[#444444]">
+      <header className="bg-black px-5 py-5 text-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+          <a className="text-2xl font-bold md:text-4xl" href="/">
+            Xesco Mercé
+          </a>
+          <a className="text-sm hover:text-gray-300 md:text-base" href={backHref}>
+            {backLabel}
+          </a>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
+        <article className="rounded-lg bg-white p-5 shadow-sm md:p-10">
+          {content.kind === 'artwork' && (
+            <p className="mb-2 text-sm uppercase tracking-wide text-gray-600">
+              {content.category.name}
+            </p>
+          )}
+          <h1 className="mb-6 text-center text-2xl font-medium italic md:text-4xl">
+            {item.name}
+          </h1>
+
+          {content.kind === 'news' && content.item.subtitle && (
+            <p className="mb-6 text-center text-lg text-gray-700">{content.item.subtitle}</p>
+          )}
+
+          <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            {displayedImages.length > 0 && (
+              <div className="space-y-4">
+                {displayedImages.map((image, index) => (
+                  <img
+                    key={`${image}-${index}`}
+                    className="h-auto max-h-[70vh] w-full object-contain"
+                    src={image}
+                    alt={`${item.name} - ${index + 1}`}
+                  />
+                ))}
+              </div>
+            )}
+
+            <div className="min-w-0 text-justify text-gray-900">
+              {content.kind === 'news' ? (
+                <>
+                  {content.item.date && (
+                    <p className="my-2 text-gray-700">
+                      <strong>{text.date}:</strong> {formatDate(content.item.date, locale)}
+                    </p>
+                  )}
+                  {content.item.location && (
+                    <p className="my-2 text-gray-700">
+                      <strong>{text.location}:</strong> {content.item.location}
+                    </p>
+                  )}
+                  {content.item.space && (
+                    <p className="my-2 text-gray-700">
+                      <strong>{text.space}:</strong> {content.item.space}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <>
+                  {content.item.editor && (
+                    <p className="my-2 text-gray-700">
+                      <strong>{text.editor}:</strong> {content.item.editor}
+                    </p>
+                  )}
+                  {content.item.technique && (
+                    <p className="my-2 text-gray-700">
+                      <strong>{text.technique}:</strong> {content.item.technique}
+                    </p>
+                  )}
+                  {content.item.dimensions && (
+                    <p className="my-2 text-gray-700">
+                      <strong>{text.dimensions}:</strong> {content.item.dimensions}
+                    </p>
+                  )}
+                  {content.item.location && (
+                    <p className="my-2 text-gray-700">
+                      <strong>{text.location}:</strong> {content.item.location}
+                    </p>
+                  )}
+                  <p className="my-2 text-gray-700">
+                    <strong>{text.year}:</strong> {content.item.year}
+                  </p>
+                </>
+              )}
+
+              <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
+                {item.description}
+              </ReactMarkdown>
+            </div>
+          </div>
+        </article>
+      </main>
+    </div>
+  )
+}

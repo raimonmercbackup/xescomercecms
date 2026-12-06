@@ -7,10 +7,14 @@ import LandPage from "./components/content/LandPage";
 import Header from "./components/header/Header";
 import { useLocation, useNavigate } from 'react-router-dom';
 import SiteMetadata from "./components/SiteMetadata";
+import { useGallerySnapshot } from './data/GalleryManager';
+import { useNewsSnapshot } from './data/NewsManager';
 
 function App() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { artworks } = useGallerySnapshot();
+  const { items: newsItems } = useNewsSnapshot();
   const initialPathSegments = location.pathname.split('/').filter(Boolean);
   const hasInitialRoute = initialPathSegments.length > 0;
   const initialNewsRoute = initialPathSegments[0] === 'news';
@@ -22,6 +26,9 @@ function App() {
   const [goToTab, setGoToTab] = useState<string>("");
   const [openPopup, setOpenPopup] = useState<string | null>(
     initialNewsRoute && initialPathSegments.length === 2 ? initialPathSegments[1] : null,
+  );
+  const hasPopupContent = Boolean(
+    openPopup && (artworks[openPopup] || newsItems[openPopup]),
   );
   const touchStartRef = useRef<number | null>(null);
 
@@ -38,12 +45,15 @@ function App() {
   }, [isLandPage]);
 
   useEffect(() => {
-    if (isLandPage || openPopup) {
+    if (isLandPage || hasPopupContent) {
       document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = '';
     }
-  }, [isLandPage, openPopup]);
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [hasPopupContent, isLandPage]);
 
   const togglePopup = () => {
     setOpenPopup(null);

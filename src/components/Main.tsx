@@ -4,6 +4,8 @@ import Contact from "./content/Contact";
 import Gallery from "./content/Gallery";
 import Newsletter from "./content/Newsletter";
 
+const sectionIds = ["about", "gallery", "newsletter", "contact"] as const;
+
 interface MainProps {
   setActiveTab: React.Dispatch<React.SetStateAction<string>>;
   goToTab: string;
@@ -39,8 +41,8 @@ const Main: React.FC<MainProps> = ({ setActiveTab, goToTab, setOpenPopup, setGoT
       });
     }, { threshold: 0.5 });
 
-    sections.forEach(section => {
-      const element = document.getElementById(section.id);
+    sectionIds.forEach(sectionId => {
+      const element = document.getElementById(sectionId);
       if (element) {
         observer.observe(element);
       }
@@ -48,8 +50,8 @@ const Main: React.FC<MainProps> = ({ setActiveTab, goToTab, setOpenPopup, setGoT
 
     return () => {
       
-      sections.forEach(section => {
-        const element = document.getElementById(section.id);
+      sectionIds.forEach(sectionId => {
+        const element = document.getElementById(sectionId);
         if (element) {
           observer.unobserve(element);
         }

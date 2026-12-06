@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { useTranslation } from "react-i18next";
-import rehypeRaw from "rehype-raw"; 
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 
 interface TextProps {
     id: string;
@@ -13,10 +14,10 @@ const Text: React.FC<TextProps> = ({id}) => {
 
   useEffect(() => {
     setDescription(t(id));
-  }, [t, i18n.language]);
+  }, [id, t, i18n.language]);
 
   return (
-    <ReactMarkdown rehypePlugins={[rehypeRaw]}>{description}</ReactMarkdown>
+    <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>{description}</ReactMarkdown>
   );
 };
 

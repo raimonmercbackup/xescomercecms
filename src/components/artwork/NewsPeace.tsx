@@ -2,6 +2,7 @@ import React from "react";
 import { useNewsSnapshot } from '../../data/NewsManager';
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -77,7 +78,7 @@ const NewsPeace: React.FC<NewsPeaceProps> = ({ id }) => {
           <p className="my-2 text-gray-700">
             <strong className="text-gray-900">{t('newsletter.date')}:</strong> {formattedDate}
           </p>
-          <ReactMarkdown rehypePlugins={[rehypeRaw]}>
+          <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
             {t(news.description)}
           </ReactMarkdown>
         </div>

@@ -1,5 +1,6 @@
 import {Fragment, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { writeSiteLocaleCookie } from '../../utils/siteLocale';
 
 interface LanguageSelectorProps {
   brightness: number;
@@ -19,6 +20,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({brightness}) => {
   }, []);
 
   const changeLanguage = (lang: string) => {
+    writeSiteLocaleCookie(lang);
     i18n.changeLanguage(lang);
   };
 
