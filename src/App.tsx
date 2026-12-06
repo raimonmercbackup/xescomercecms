@@ -5,17 +5,33 @@ import { useState, useEffect, useRef } from "react";
 import ContentPopup from "./components/artwork/ContentPopup";
 import LandPage from "./components/content/LandPage";
 import Header from "./components/header/Header";
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import SiteMetadata from "./components/SiteMetadata";
 
 function App() {
-  const [isLandPage, setIsLandPage] = useState(true);
-  const [returnLandPage, setReturnLandPage] = useState(false);
-  const [activeTab, setActiveTab] = useState<string>("about");
-  const [goToTab, setGoToTab] = useState<string>("");
-  const [openPopup, setOpenPopup] = useState<string | null>(null);
-  const touchStartRef = useRef<number | null>(null);
+  const location = useLocation();
   const navigate = useNavigate();
+  const initialPathSegments = location.pathname.split('/').filter(Boolean);
+  const hasInitialRoute = initialPathSegments.length > 0;
+  const initialNewsRoute = initialPathSegments[0] === 'news';
+  const [isLandPage, setIsLandPage] = useState(!hasInitialRoute);
+  const [returnLandPage, setReturnLandPage] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>(
+    initialNewsRoute ? "newsletter" : hasInitialRoute ? "gallery" : "about",
+  );
+  const [goToTab, setGoToTab] = useState<string>("");
+  const [openPopup, setOpenPopup] = useState<string | null>(
+    initialNewsRoute && initialPathSegments.length === 2 ? initialPathSegments[1] : null,
+  );
+  const touchStartRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const segments = location.pathname.split('/').filter(Boolean);
+    if (segments[0] !== 'news') return;
+
+    setActiveTab('newsletter');
+    setOpenPopup(segments.length === 2 ? segments[1] : null);
+  }, [location.pathname]);
 
   useEffect(() => {
     setGoToTab("");
@@ -35,7 +51,10 @@ function App() {
 
   useEffect(() => {
     if (!isLandPage) {
-      const targetElement = document.getElementById("header");
+      const segments = location.pathname.split('/').filter(Boolean);
+      const targetSection =
+        segments.length === 0 ? 'header' : segments[0] === 'news' ? 'newsletter' : 'gallery';
+      const targetElement = document.getElementById(targetSection);
       if (targetElement) {
         targetElement.scrollIntoView({
           behavior: "smooth",
@@ -46,7 +65,7 @@ function App() {
       setOpenPopup(null);
       navigate('/');
     }
-  }, [isLandPage]);
+  }, [isLandPage, location.pathname, navigate]);
 
   const handleWheel = (event: React.WheelEvent) => {
     if (isLandPage) return;

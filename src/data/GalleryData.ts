@@ -3,7 +3,7 @@ import { photos } from '../assets/photos/photos';
 
 const artworks: { [id: string]: Artwork } = {
     //Accions
-    "acc1": {
+    "cccp": {
         name: "Cú Currú Cucú Paloma (C.C.C.P.)",
         description: "assets.description.accions.cccp",
         thumbnail: photos.accions.cccp.cccp1,

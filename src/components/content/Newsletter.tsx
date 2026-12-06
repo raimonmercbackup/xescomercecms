@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { useNewsSnapshot } from '../../data/NewsManager';
 import FrameThumbnail from "../artwork/FrameThumbnail";
+import { useNavigate } from 'react-router-dom';
 
 interface NewsletterProps {
   setOpenPopup: React.Dispatch<React.SetStateAction<string | null>>;
@@ -10,9 +11,11 @@ interface NewsletterProps {
 const Newsletter: React.FC<NewsletterProps> = ({ setOpenPopup }) => {
   const { t } = useTranslation();
   const { items: news, status } = useNewsSnapshot()
+  const navigate = useNavigate();
 
   const handleClick = (id: string) => {
     setOpenPopup(id);
+    navigate(`/news/${encodeURIComponent(id)}`);
   };
 
   return (
