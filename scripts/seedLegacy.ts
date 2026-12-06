@@ -1,5 +1,4 @@
 import { getPayload } from 'payload'
-import config from '../src/payload.config'
 import artworks from '../src/data/GalleryData'
 import news from '../src/data/NewsData'
 import videos from '../src/data/VideoData'
@@ -26,6 +25,19 @@ const staticMedia = {
   landingBackground: '/src/assets/taller.jpg',
   heartImage: '/src/assets/heart.png',
   cvFile: '/src/assets/cv/XescoMercéCV2025.pdf',
+}
+
+async function getSeedConfig() {
+  if (process.env.SEED_CLOUDFLARE_REMOTE === 'true') {
+    if (process.env.CLOUDFLARE_REMOTE_BINDINGS !== 'true') {
+      throw new Error('Remote Cloudflare seeding requires CLOUDFLARE_REMOTE_BINDINGS=true.')
+    }
+
+    console.info('Seeding remote Cloudflare D1 and R2.')
+    return (await import('../src/payload.config.cloudflare')).default
+  }
+
+  return (await import('../src/payload.config')).default
 }
 
 function isTranslationKey(value: unknown): value is string {
@@ -181,7 +193,7 @@ async function createLocalizedDocument(
 }
 
 export async function seedLegacy() {
-  const payload = await getPayload({ config })
+  const payload = await getPayload({ config: await getSeedConfig() })
   try {
     await seedAll(payload)
   } finally {
@@ -190,7 +202,7 @@ export async function seedLegacy() {
 }
 
 export async function seedNewsOnly() {
-  const payload = await getPayload({ config })
+  const payload = await getPayload({ config: await getSeedConfig() })
   try {
     const mediaId = createMediaResolver(payload)
     const imported = await seedNewsItems(payload, mediaId, true)
@@ -203,7 +215,7 @@ export async function seedNewsOnly() {
 }
 
 export async function seedGalleryOnly() {
-  const payload = await getPayload({ config })
+  const payload = await getPayload({ config: await getSeedConfig() })
   try {
     const mediaId = createMediaResolver(payload)
     const { categoryIds, imported: importedCategories } = await seedCategories(
