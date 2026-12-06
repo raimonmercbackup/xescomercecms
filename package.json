@@ -25,12 +25,12 @@
     "generate:types": "payload generate:types"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "^1.20.1",
-    "@payloadcms/db-d1-sqlite": "^3.94.2",
+    "@opennextjs/cloudflare": "1.20.20",
+    "@payloadcms/db-d1-sqlite": "3.94.2",
     "@payloadcms/db-sqlite": "3.94.2",
     "@payloadcms/next": "3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",
-    "@payloadcms/storage-r2": "^3.94.2",
+    "@payloadcms/storage-r2": "3.94.2",
     "@payloadcms/ui": "3.94.2",
     "@tailwindcss/postcss": "^4.1.2",
     "dotenv": "^16.4.7",
@@ -70,7 +70,7 @@
     "sass": "^1.86.0",
     "typescript": "5.7.3",
     "typescript-eslint": "^8.18.2",
-    "wrangler": "~4.116.0"
+    "wrangler": "4.171.0"
   },
   "overrides": {
     "@lexical/headless": {

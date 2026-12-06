@@ -14,19 +14,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  serverExternalPackages: ['@libsql/client', 'jose'],
+  serverExternalPackages: ['jose'],
+  ...(process.env.CLOUDFLARE_BUILD === 'true' ? { experimental: { cpus: 1 } } : {}),
+  typescript: {
+    tsconfigPath:
+      process.env.CLOUDFLARE_BUILD === 'true' ? 'tsconfig.cloudflare.json' : 'tsconfig.json',
+  },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],
       '.js': ['.ts', '.tsx', '.js', '.jsx'],
       '.mjs': ['.mts', '.mjs'],
-    }
-
-    if (process.env.CLOUDFLARE_BUILD === 'true') {
-      webpackConfig.resolve.alias = {
-        ...webpackConfig.resolve.alias,
-        '@payload-config': path.resolve(dirname, 'src', 'payload.config.cloudflare.ts'),
-      }
     }
 
     return webpackConfig

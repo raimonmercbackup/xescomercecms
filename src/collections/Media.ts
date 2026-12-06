@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-export const Media: CollectionConfig = {
+const mediaConfig = {
   slug: 'media',
   admin: {
     useAsTitle: 'alt',
@@ -27,6 +27,10 @@ export const Media: CollectionConfig = {
       },
     },
   ],
+} satisfies Omit<CollectionConfig, 'upload'>
+
+export const Media: CollectionConfig = {
+  ...mediaConfig,
   upload: {
     staticDir: 'media',
     mimeTypes: ['image/*', 'application/pdf'],
@@ -34,7 +38,7 @@ export const Media: CollectionConfig = {
 }
 
 export const CloudflareMedia: CollectionConfig = {
-  ...Media,
+  ...mediaConfig,
   upload: {
     mimeTypes: ['image/*', 'application/pdf'],
     crop: false,
