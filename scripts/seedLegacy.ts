@@ -34,6 +34,17 @@ const staticMedia = {
 }
 
 async function getSeedConfig() {
+  if (process.env.SEED_CLOUDFLARE_LOCAL === 'true') {
+    if (process.env.CLOUDFLARE_REMOTE_BINDINGS === 'true') {
+      throw new Error('Local Cloudflare seeding cannot use remote bindings.')
+    }
+
+    console.info('Seeding local Cloudflare D1 and R2.')
+    const cloudflareConfig = await import('../src/payload.config.cloudflare')
+    remoteMediaBucket = cloudflareConfig.cloudflare.env.R2
+    return cloudflareConfig.default
+  }
+
   if (process.env.SEED_CLOUDFLARE_REMOTE === 'true') {
     if (process.env.CLOUDFLARE_REMOTE_BINDINGS !== 'true') {
       throw new Error('Remote Cloudflare seeding requires CLOUDFLARE_REMOTE_BINDINGS=true.')

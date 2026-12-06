@@ -19,7 +19,6 @@
 			"binding": "DB",
 			"database_name": "xescomercecms",
 			"database_id": "82053d2f-c2d4-408c-90d1-d03bf32b9292",
-			"remote": true,
 		},
 	],
 	"r2_buckets": [

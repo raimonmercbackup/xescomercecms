@@ -18,6 +18,8 @@
     "cf:migrate:remote": "cross-env NODE_ENV=production CLOUDFLARE_REMOTE_BINDINGS=true CLOUDFLARE_CONFIG_PATH=wrangler.remote.jsonc PAYLOAD_SECRET=ignore PAYLOAD_CONFIG_PATH=src/payload.config.cloudflare.ts payload migrate",
     "cf:seed:news:remote": "cross-env NODE_ENV=development CLOUDFLARE_REMOTE_BINDINGS=true CLOUDFLARE_CONFIG_PATH=wrangler.remote.jsonc SEED_CLOUDFLARE_REMOTE=true node scripts/seedLegacy.mjs --news-only",
     "cf:seed:gallery:remote": "cross-env NODE_ENV=development CLOUDFLARE_REMOTE_BINDINGS=true CLOUDFLARE_CONFIG_PATH=wrangler.remote.jsonc SEED_CLOUDFLARE_REMOTE=true node scripts/seedLegacy.mjs --gallery-only",
+    "cf:seed:news:local": "cross-env NODE_ENV=development CLOUDFLARE_REMOTE_BINDINGS=false CLOUDFLARE_CONFIG_PATH=wrangler.jsonc SEED_CLOUDFLARE_LOCAL=true node scripts/seedLegacy.mjs --news-only",
+    "cf:seed:gallery:local": "cross-env NODE_ENV=development CLOUDFLARE_REMOTE_BINDINGS=false CLOUDFLARE_CONFIG_PATH=wrangler.jsonc SEED_CLOUDFLARE_LOCAL=true node scripts/seedLegacy.mjs --gallery-only",
     "cf:deploy": "npm run cf:migrate:remote && npm run cf:build && wrangler deploy",
     "cf:deploy:workers-builds": "npm run cf:migrate:remote && wrangler deploy",
     "lint": "eslint .",
