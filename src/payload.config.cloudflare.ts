@@ -110,6 +110,7 @@ async function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
   )
 
   return getPlatformProxy({
+    configPath: process.env.CLOUDFLARE_CONFIG_PATH,
     environment: process.env.CLOUDFLARE_ENV,
     remoteBindings: useRemoteBindings,
   } satisfies GetPlatformProxyOptions)

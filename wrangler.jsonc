@@ -29,7 +29,6 @@
 		{
 			"binding": "R2",
 			"bucket_name": "xescomercecms-media",
-			"remote": true,
 		},
 		{
 			"bucket_name": "xescomercecms-media",
