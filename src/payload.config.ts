@@ -1,4 +1,5 @@
-import { sqliteAdapter } from "@payloadcms/db-sqlite";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { sqliteD1Adapter } from "@payloadcms/db-d1-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import path from "path";
 import { buildConfig } from "payload";
@@ -13,11 +14,12 @@ import { Videos } from "./collections/Videos";
 import { SiteSettings } from "./globals/SiteSettings";
 
 const secret = process.env.PAYLOAD_SECRET;
-const databaseURL = process.env.DATABASE_URL;
 
 if (!secret) {
   throw new Error("PAYLOAD_SECRET is required. Set it in the root .env file.");
 }
+
+const cloudflare = await getCloudflareContext({ async: true });
 
 export default buildConfig({
   admin: {
@@ -38,11 +40,7 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(process.cwd(), "src", "payload-types.ts"),
   },
-  db: sqliteAdapter({
-    client: {
-      url: databaseURL || "file:./payload.db",
-    },
-  }),
+  db: sqliteD1Adapter({ binding: cloudflare.env.DB, push: false }),
   sharp,
   plugins: [],
 });
