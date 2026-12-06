@@ -35,6 +35,7 @@ const isCLI = process.argv.some((value) => {
   )
 })
 const isProduction = process.env.NODE_ENV === 'production'
+const useRemoteBindings = process.env.CLOUDFLARE_REMOTE_BINDINGS === 'true'
 
 const createLog =
   (level: string, method: typeof console.log) => (objOrMsg: object | string, msg?: string) => {
@@ -109,6 +110,6 @@ async function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
 
   return getPlatformProxy({
     environment: process.env.CLOUDFLARE_ENV,
-    remoteBindings: isProduction,
+    remoteBindings: useRemoteBindings,
   } satisfies GetPlatformProxyOptions)
 }

@@ -15,7 +15,7 @@
     "cf:preview": "npm run cf:migrate:local && npm run cf:build && opennextjs-cloudflare preview",
     "cf:migrate:create": "cross-env PAYLOAD_CONFIG_PATH=src/payload.config.cloudflare.ts payload migrate:create",
     "cf:migrate:local": "cross-env NODE_ENV=development PAYLOAD_CONFIG_PATH=src/payload.config.cloudflare.ts payload migrate",
-    "cf:migrate:remote": "cross-env NODE_ENV=production PAYLOAD_SECRET=ignore PAYLOAD_CONFIG_PATH=src/payload.config.cloudflare.ts payload migrate",
+    "cf:migrate:remote": "cross-env NODE_ENV=production CLOUDFLARE_REMOTE_BINDINGS=true PAYLOAD_SECRET=ignore PAYLOAD_CONFIG_PATH=src/payload.config.cloudflare.ts payload migrate",
     "cf:deploy": "npm run cf:migrate:remote && npm run cf:build && opennextjs-cloudflare deploy",
     "lint": "eslint .",
     "start": "next start",
