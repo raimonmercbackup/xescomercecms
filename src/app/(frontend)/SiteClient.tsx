@@ -7,15 +7,13 @@ import { useTranslation } from 'react-i18next'
 import { Analytics } from '@/Analytics'
 import { SiteSettingsProvider } from '@/data/SiteSettingsContext'
 import { GalleryManager } from '@/data/GalleryManager'
-import artworks from '@/data/GalleryData'
 import { NewsManager } from '@/data/NewsManager'
 import { VideoManager } from '@/data/VideoManager'
 import videos from '@/data/VideoData'
-import { staticCategories, staticSiteSettings } from '@/data/StaticSiteData'
-import type { News } from '@/types'
+import { staticSiteSettings } from '@/data/StaticSiteData'
+import type { Artwork, GalleryCategory, News } from '@/types'
 import App from '@/App'
 
-GalleryManager.getInstance().setData(artworks, staticCategories)
 VideoManager.getInstance().setData(videos)
 
 const supportedLocales = ['cat', 'es', 'en', 'fr'] as const
@@ -28,6 +26,21 @@ function isNewsResponse(value: unknown): value is { news: Record<string, News> }
     typeof value.news === 'object' &&
     value.news !== null &&
     !Array.isArray(value.news)
+  )
+}
+
+function isGalleryResponse(
+  value: unknown,
+): value is { artworks: Record<string, Artwork>; categories: GalleryCategory[] } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'artworks' in value &&
+    typeof value.artworks === 'object' &&
+    value.artworks !== null &&
+    !Array.isArray(value.artworks) &&
+    'categories' in value &&
+    Array.isArray(value.categories)
   )
 }
 
@@ -67,6 +80,39 @@ export default function SiteClient() {
 
         console.error(`Could not load CMS news for locale "${locale}".`, error)
         NewsManager.getInstance().setData({}, 'error')
+      })
+
+    return () => controller.abort()
+  }, [i18n, i18n.language])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const requestedLocale = i18n.language.split('-')[0]
+    const locale = supportedLocales.includes(requestedLocale as (typeof supportedLocales)[number])
+      ? requestedLocale
+      : 'cat'
+
+    fetch(`/api/gallery-content?locale=${locale}`, {
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`CMS gallery request failed with status ${response.status}.`)
+        }
+
+        const result: unknown = await response.json()
+        if (!isGalleryResponse(result)) {
+          throw new Error('CMS gallery endpoint returned an invalid response.')
+        }
+
+        GalleryManager.getInstance().setData(result.artworks, result.categories)
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+
+        console.error(`Could not load CMS gallery for locale "${locale}".`, error)
+        GalleryManager.getInstance().setData({}, [], 'error')
       })
 
     return () => controller.abort()

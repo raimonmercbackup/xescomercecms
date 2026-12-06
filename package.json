@@ -14,6 +14,7 @@
     "start": "next start",
     "seed:legacy": "node scripts/seedLegacy.mjs",
     "seed:news": "node scripts/seedLegacy.mjs --news-only",
+    "seed:gallery": "node scripts/seedLegacy.mjs --gallery-only",
     "generate:importmap": "payload generate:importmap",
     "generate:types": "payload generate:types"
   },

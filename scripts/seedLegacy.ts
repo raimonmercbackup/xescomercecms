@@ -79,6 +79,20 @@ async function findDocument(payload: Awaited<ReturnType<typeof getPayload>>, col
   return result.docs[0]
 }
 
+function createMediaResolver(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+): (assetPath: string, alt: string) => Promise<number | string> {
+  const mediaIds = new Map<string, number | string>()
+
+  return async (assetPath: string, alt: string) => {
+    const existing = mediaIds.get(assetPath)
+    if (existing) return existing
+    const id = await ensureMedia(payload, assetPath, alt)
+    mediaIds.set(assetPath, id)
+    return id
+  }
+}
+
 async function ensureMedia(
   payload: Awaited<ReturnType<typeof getPayload>>,
   assetPath: string,
@@ -107,6 +121,7 @@ async function ensureMedia(
       legacyPath,
     },
     filePath: absolutePath,
+    overrideAccess: true,
   })
   return media.id
 }
@@ -177,15 +192,7 @@ export async function seedLegacy() {
 export async function seedNewsOnly() {
   const payload = await getPayload({ config })
   try {
-    const mediaIds = new Map<string, number | string>()
-    const mediaId = async (assetPath: string, alt: string) => {
-      const existing = mediaIds.get(assetPath)
-      if (existing) return existing
-      const id = await ensureMedia(payload, assetPath, alt)
-      mediaIds.set(assetPath, id)
-      return id
-    }
-
+    const mediaId = createMediaResolver(payload)
     const imported = await seedNewsItems(payload, mediaId, true)
     console.info(
       `News import complete: ${imported} imported, ${Object.keys(news).length - imported} existing items left unchanged.`,
@@ -195,86 +202,29 @@ export async function seedNewsOnly() {
   }
 }
 
+export async function seedGalleryOnly() {
+  const payload = await getPayload({ config })
+  try {
+    const mediaId = createMediaResolver(payload)
+    const { categoryIds, imported: importedCategories } = await seedCategories(
+      payload,
+      mediaId,
+      true,
+    )
+    const importedArtworks = await seedArtworks(payload, mediaId, categoryIds, true)
+
+    console.info(
+      `Gallery import complete: ${importedCategories} categories and ${importedArtworks} artworks imported; existing entries left unchanged.`,
+    )
+  } finally {
+    await payload.destroy()
+  }
+}
+
 async function seedAll(payload: Awaited<ReturnType<typeof getPayload>>) {
-  const mediaIds = new Map<string, number | string>()
-
-  const mediaId = async (assetPath: string, alt: string) => {
-    const existing = mediaIds.get(assetPath)
-    if (existing) return existing
-    const id = await ensureMedia(payload, assetPath, alt)
-    mediaIds.set(assetPath, id)
-    return id
-  }
-
-  const categoryIds = new Map<string, number | string>()
-  for (const [order, [slug, thumbnail]] of Object.entries(categoryPhotos).entries()) {
-    const thumbnailUrl = typeof thumbnail === 'string' ? thumbnail : thumbnail.src
-    const imageId = await mediaId(thumbnailUrl, `${slug} category`)
-    await createLocalizedDocument(
-      payload,
-      'categories',
-      slug,
-      {
-        order,
-        thumbnail: imageId,
-      },
-      Object.fromEntries(
-        locales.map((locale) => [
-          locale,
-          {
-            name: translate(`thumbnails.${slug}`, locale),
-          },
-        ]),
-      ) as Record<Locale, Record<string, unknown>>,
-    )
-    const categoryId = (await findDocument(payload, 'categories', slug))?.id
-    if (categoryId === undefined) {
-      throw new Error(`Could not create category ${slug}.`)
-    }
-    categoryIds.set(slug, categoryId)
-  }
-
-  for (const [order, [slug, artwork]] of Object.entries(artworks).entries()) {
-    const thumbnailId = await mediaId(artwork.thumbnail, artwork.name)
-    const imageIds = await Promise.all(
-      (artwork.images ?? []).map((image) => mediaId(image, artwork.name)),
-    )
-    const categoryId = categoryIds.get(artwork.type)
-    if (categoryId === undefined) {
-      throw new Error(`Artwork ${slug} refers to unknown category ${artwork.type}.`)
-    }
-
-    await createLocalizedDocument(
-      payload,
-      'artworks',
-      slug,
-      {
-        category: categoryId,
-        dimensions: artwork.dimensions,
-        editor: artwork.editor,
-        images: imageIds,
-        location: artwork.location,
-        order,
-        published: true,
-        technique: artwork.technique,
-        thumbnail: thumbnailId,
-        year: String(artwork.year),
-      },
-      Object.fromEntries(
-        locales.map((locale) => [
-          locale,
-          {
-            name: translate(artwork.name, locale),
-            description: translate(artwork.description, locale),
-            dimensions: translate(artwork.dimensions, locale),
-            editor: translate(artwork.editor, locale),
-            location: translate(artwork.location, locale),
-            technique: translate(artwork.technique, locale),
-          },
-        ]),
-      ) as Record<Locale, Record<string, unknown>>,
-    )
-  }
+  const mediaId = createMediaResolver(payload)
+  const { categoryIds } = await seedCategories(payload, mediaId)
+  await seedArtworks(payload, mediaId, categoryIds)
 
   await seedNewsItems(payload, mediaId)
 
@@ -391,6 +341,107 @@ async function seedNewsItems(
             description: translate(item.description, locale),
             location: translate(item.location, locale),
             space: translate(item.space, locale),
+          },
+        ]),
+      ) as Record<Locale, Record<string, unknown>>,
+    )
+    imported += 1
+  }
+
+  return imported
+}
+
+async function seedCategories(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  mediaId: (assetPath: string, alt: string) => Promise<number | string>,
+  skipExisting = false,
+) {
+  const categoryIds = new Map<string, number | string>()
+  let imported = 0
+
+  for (const [order, [slug, thumbnail]] of Object.entries(categoryPhotos).entries()) {
+    const existing = await findDocument(payload, 'categories', slug)
+    if (skipExisting && existing) {
+      categoryIds.set(slug, existing.id)
+      continue
+    }
+
+    const thumbnailUrl = typeof thumbnail === 'string' ? thumbnail : thumbnail.src
+    const imageId = await mediaId(thumbnailUrl, `${slug} category`)
+    await createLocalizedDocument(
+      payload,
+      'categories',
+      slug,
+      {
+        order,
+        thumbnail: imageId,
+      },
+      Object.fromEntries(
+        locales.map((locale) => [
+          locale,
+          {
+            name: translate(`thumbnails.${slug}`, locale),
+          },
+        ]),
+      ) as Record<Locale, Record<string, unknown>>,
+    )
+    const categoryId = (await findDocument(payload, 'categories', slug))?.id
+    if (categoryId === undefined) {
+      throw new Error(`Could not create category ${slug}.`)
+    }
+    categoryIds.set(slug, categoryId)
+    imported += 1
+  }
+
+  return { categoryIds, imported }
+}
+
+async function seedArtworks(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  mediaId: (assetPath: string, alt: string) => Promise<number | string>,
+  categoryIds: Map<string, number | string>,
+  skipExisting = false,
+) {
+  let imported = 0
+
+  for (const [order, [slug, artwork]] of Object.entries(artworks).entries()) {
+    if (skipExisting && (await findDocument(payload, 'artworks', slug))) continue
+
+    const thumbnailId = await mediaId(artwork.thumbnail, artwork.name)
+    const imageIds = await Promise.all(
+      (artwork.images ?? []).map((image) => mediaId(image, artwork.name)),
+    )
+    const categoryId = categoryIds.get(artwork.type)
+    if (categoryId === undefined) {
+      throw new Error(`Artwork ${slug} refers to unknown category ${artwork.type}.`)
+    }
+
+    await createLocalizedDocument(
+      payload,
+      'artworks',
+      slug,
+      {
+        category: categoryId,
+        dimensions: artwork.dimensions,
+        editor: artwork.editor,
+        images: imageIds,
+        location: artwork.location,
+        order,
+        published: true,
+        technique: artwork.technique,
+        thumbnail: thumbnailId,
+        year: String(artwork.year),
+      },
+      Object.fromEntries(
+        locales.map((locale) => [
+          locale,
+          {
+            name: translate(artwork.name, locale),
+            description: translate(artwork.description, locale),
+            dimensions: translate(artwork.dimensions, locale),
+            editor: translate(artwork.editor, locale),
+            location: translate(artwork.location, locale),
+            technique: translate(artwork.technique, locale),
           },
         ]),
       ) as Record<Locale, Record<string, unknown>>,

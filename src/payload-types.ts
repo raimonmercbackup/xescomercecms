@@ -177,12 +177,17 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Manage the categories used to organize artwork in the public gallery.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
 export interface Category {
   id: number;
   name: string;
+  /**
+   * Generated from the category name when first created.
+   */
   slug: string;
   thumbnail: number | Media;
   order: number;
@@ -190,13 +195,21 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Manage artwork entries by category. Add a cover image and optional gallery images, then publish when ready.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "artworks".
  */
 export interface Artwork {
   id: number;
   name: string;
+  /**
+   * Generated from the title when this item is first created.
+   */
   slug: string;
+  /**
+   * Markdown is supported, including links and line breaks.
+   */
   description: string;
   thumbnail: number | Media;
   images?: (number | Media)[] | null;

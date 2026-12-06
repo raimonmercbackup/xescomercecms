@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import FrameThumbnail from "../artwork/FrameThumbnail";
-import { GalleryManager } from '../../data/GalleryManager';
+import { GalleryManager, useGallerySnapshot } from '../../data/GalleryManager';
 import { VideoManager } from '../../data/VideoManager';
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -15,7 +15,7 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
   const { t } = useTranslation();
   const galleryManager = GalleryManager.getInstance();
   const videoManager = VideoManager.getInstance();
-  const categories = galleryManager.getCategories();
+  const { categories, status } = useGallerySnapshot()
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -60,6 +60,12 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
         <p className="text-[25px] md:text-[30px] px-4 text-center whitespace-nowrap">{t("header.gallery")}</p>
         <div className="flex-grow border-t border-gray-300"></div>
       </div>
+      {status === 'loading' && (
+        <p className="text-center" aria-live="polite">{t('gallery.loading')}</p>
+      )}
+      {status === 'error' && (
+        <p className="text-center" role="alert">{t('gallery.loadError')}</p>
+      )}
       <div className="max-w-6xl mx-auto">
         <AnimatePresence mode="wait">
           {selectedCategory ? (

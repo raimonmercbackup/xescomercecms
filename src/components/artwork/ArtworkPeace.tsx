@@ -1,5 +1,5 @@
 import React from "react";
-import { GalleryManager } from '../../data/GalleryManager';
+import { useGallerySnapshot } from '../../data/GalleryManager';
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import Slider from "react-slick";
@@ -12,8 +12,8 @@ interface ArtworkPeaceProps {
 }
 
 const ArtworkPeace: React.FC<ArtworkPeaceProps> = ({ id }) => {
-  const galleryManager = GalleryManager.getInstance();
-  const artwork = galleryManager.getById(id);
+  const { artworks } = useGallerySnapshot()
+  const artwork = artworks[id] ?? null;
   const { t } = useTranslation();
 
   if (!artwork) return null;

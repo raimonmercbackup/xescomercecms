@@ -1,5 +1,5 @@
 import React from "react";
-import { GalleryManager } from '../../data/GalleryManager';
+import { useGallerySnapshot } from '../../data/GalleryManager';
 import './ArtworkThumbnail.css'; // Import the CSS file
 
 interface ArtworkThumbnailProps {
@@ -8,8 +8,8 @@ interface ArtworkThumbnailProps {
 }
 
 const ArtworkThumbnail: React.FC<ArtworkThumbnailProps> = ({ id, setOpenPopup }) => {
-    const galleryManager = GalleryManager.getInstance();
-    const artwork = galleryManager.getById(id);
+    const { artworks } = useGallerySnapshot()
+    const artwork = artworks[id] ?? null;
 
     if (!artwork) {
         return <div>Artwork not found</div>;

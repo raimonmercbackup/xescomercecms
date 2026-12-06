@@ -1,14 +1,5 @@
 import type { CollectionConfig } from 'payload'
-
-function createSlug(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
+import { slugify } from '../utils/slugify'
 
 export const News: CollectionConfig = {
   slug: 'news',
@@ -44,7 +35,7 @@ export const News: CollectionConfig = {
           return data
         }
 
-        const slug = createSlug(data.name)
+        const slug = slugify(data.name)
         return slug ? { ...data, slug } : data
       },
     ],

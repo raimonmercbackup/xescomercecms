@@ -18,7 +18,7 @@ export interface Artwork {
     description: string;
     thumbnail: ImageSource;
     year: number | string;
-    type: ArtworkType;
+    type: string;
 
     // Optional properties (specific to certain types)
     images?: ImageSource[];

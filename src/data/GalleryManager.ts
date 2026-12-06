@@ -1,10 +1,18 @@
-import { Artwork } from '../types';
-import { GalleryCategory } from '../types';
+import { useSyncExternalStore } from 'react'
+import type { Artwork, GalleryCategory } from '../types'
+
+export type GalleryLoadStatus = 'loading' | 'ready' | 'error'
+
+export interface GallerySnapshot {
+    artworks: Record<string, Artwork>
+    categories: GalleryCategory[]
+    status: GalleryLoadStatus
+}
 
 export class GalleryManager {
     private static instance: GalleryManager | null = null;
-    private artworks: Record<string, Artwork> = {};
-    private categories: GalleryCategory[] = [];
+    private snapshot: GallerySnapshot = { artworks: {}, categories: [], status: 'loading' }
+    private listeners = new Set<() => void>()
 
     private constructor() {}
 
@@ -15,51 +23,62 @@ export class GalleryManager {
         return this.instance;
     }
 
-    setData(artworks: Record<string, Artwork>, categories: GalleryCategory[]): void {
-        this.artworks = artworks;
-        this.categories = categories;
+    subscribe = (listener: () => void): (() => void) => {
+        this.listeners.add(listener)
+        return () => this.listeners.delete(listener)
+    }
+
+    getSnapshot = (): GallerySnapshot => this.snapshot
+
+    setData(
+        artworks: Record<string, Artwork>,
+        categories: GalleryCategory[],
+        status: GalleryLoadStatus = 'ready',
+    ): void {
+        this.snapshot = { artworks, categories, status }
+        this.listeners.forEach((listener) => listener())
     }
 
     getCategories(): GalleryCategory[] {
-        return this.categories;
+        return this.snapshot.categories;
     }
 
     getById(id: string): Artwork | null {
-        return this.artworks[id] || null;
+        return this.snapshot.artworks[id] || null;
     }
 
     getIdByName(name: string): string | null {
-        const foundEntry = Object.entries(this.artworks).find(
+        const foundEntry = Object.entries(this.snapshot.artworks).find(
             ([, artwork]) => artwork.name.toLowerCase() === name.toLowerCase()
         );
         return foundEntry ? foundEntry[0] : null;
     }
     
     getIdsByType(type: string): string[] {
-        return Object.entries(this.artworks)
+        return Object.entries(this.snapshot.artworks)
             .filter(([, artwork]) => artwork.type.toLowerCase() === type.toLowerCase())
             .map(([id]) => id);
     }
     
     getIdsByYear(year: number): string[] {
-        return Object.entries(this.artworks)
+        return Object.entries(this.snapshot.artworks)
             .filter(([, artwork]) => artwork.year === year)
             .map(([id]) => id);
     }
     
     getAllArtworkIds(): string[] {
-        return Object.keys(this.artworks);
+        return Object.keys(this.snapshot.artworks);
     }
 
     getRandomArtworkKey(): string | null {
-        const keys = Object.keys(this.artworks);
+        const keys = Object.keys(this.snapshot.artworks);
         if (keys.length === 0) return null;
         const randomIndex = Math.floor(Math.random() * keys.length);
         return keys[randomIndex];
     }
 
     getRandomArtworkByTypeKey(type: string): string | null {
-        const keysByType = Object.entries(this.artworks)
+        const keysByType = Object.entries(this.snapshot.artworks)
             .filter(([, artwork]) => artwork.type.toLowerCase() === type.toLowerCase())
             .map(([key]) => key);
         
@@ -67,4 +86,9 @@ export class GalleryManager {
         const randomIndex = Math.floor(Math.random() * keysByType.length);
         return keysByType[randomIndex];
     }
+}
+
+export function useGallerySnapshot(): GallerySnapshot {
+    const manager = GalleryManager.getInstance()
+    return useSyncExternalStore(manager.subscribe, manager.getSnapshot, manager.getSnapshot)
 }
