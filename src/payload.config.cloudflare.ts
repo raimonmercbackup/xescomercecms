@@ -94,7 +94,7 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteD1Adapter({ binding: cloudflare.env.DB }),
+  db: sqliteD1Adapter({ binding: cloudflare.env.DB, push: !isProduction }),
   logger: isProduction ? cloudflareLogger : undefined,
   plugins: [
     r2Storage({
