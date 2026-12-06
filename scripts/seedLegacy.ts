@@ -105,6 +105,18 @@ function createMediaResolver(
   }
 }
 
+async function resolveMediaIds(
+  mediaId: (assetPath: string, alt: string) => Promise<number | string>,
+  assetPaths: string[],
+  alt: string,
+) {
+  const ids: (number | string)[] = []
+  for (const assetPath of assetPaths) {
+    ids.push(await mediaId(assetPath, alt))
+  }
+  return ids
+}
+
 async function ensureMedia(
   payload: Awaited<ReturnType<typeof getPayload>>,
   assetPath: string,
@@ -328,9 +340,7 @@ async function seedNewsItems(
     if (skipExisting && (await findDocument(payload, 'news', slug))) continue
 
     const thumbnailId = await mediaId(item.thumbnail, item.name)
-    const imageIds = await Promise.all(
-      (item.images ?? []).map((image) => mediaId(image, item.name)),
-    )
+    const imageIds = await resolveMediaIds(mediaId, item.images ?? [], item.name)
     await createLocalizedDocument(
       payload,
       'news',
@@ -420,9 +430,7 @@ async function seedArtworks(
     if (skipExisting && (await findDocument(payload, 'artworks', slug))) continue
 
     const thumbnailId = await mediaId(artwork.thumbnail, artwork.name)
-    const imageIds = await Promise.all(
-      (artwork.images ?? []).map((image) => mediaId(image, artwork.name)),
-    )
+    const imageIds = await resolveMediaIds(mediaId, artwork.images ?? [], artwork.name)
     const categoryId = categoryIds.get(artwork.type)
     if (categoryId === undefined) {
       throw new Error(`Artwork ${slug} refers to unknown category ${artwork.type}.`)
