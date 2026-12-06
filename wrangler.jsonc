@@ -2,9 +2,6 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "xescomercecms",
 	"main": ".open-next/worker.js",
-	"alias": {
-		"sharp": "./sharp-stub.js",
-	},
 	"compatibility_date": "2026-08-06",
 	"compatibility_flags": [
 		"nodejs_compat",
