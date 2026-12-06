@@ -35,6 +35,7 @@ const isCLI = process.argv.some((value) => {
   )
 })
 const isProduction = process.env.NODE_ENV === 'production'
+const isCloudflareBuild = process.env.CLOUDFLARE_BUILD === 'true'
 const useRemoteBindings = process.env.CLOUDFLARE_REMOTE_BINDINGS === 'true'
 
 const createLog =
@@ -65,7 +66,7 @@ const cloudflareLogger = {
 } as unknown as PayloadLogger
 
 const cloudflare: CloudflareContext =
-  isCLI || !isProduction
+  isCLI || !isProduction || isCloudflareBuild
     ? await getCloudflareContextFromWrangler()
     : await getCloudflareContext({ async: true })
 

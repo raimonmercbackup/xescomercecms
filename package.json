@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
-    "cf:build": "cross-env CLOUDFLARE_BUILD=true PAYLOAD_CONFIG_PATH=src/payload.config.cloudflare.ts opennextjs-cloudflare build",
+    "cf:build": "cross-env CLOUDFLARE_BUILD=true CLOUDFLARE_REMOTE_BINDINGS=false PAYLOAD_CONFIG_PATH=src/payload.config.cloudflare.ts opennextjs-cloudflare build",
     "cf:preview": "npm run cf:migrate:local && npm run cf:build && opennextjs-cloudflare preview",
     "cf:migrate:create": "cross-env PAYLOAD_CONFIG_PATH=src/payload.config.cloudflare.ts payload migrate:create",
     "cf:migrate:local": "cross-env NODE_ENV=development PAYLOAD_CONFIG_PATH=src/payload.config.cloudflare.ts payload migrate",
