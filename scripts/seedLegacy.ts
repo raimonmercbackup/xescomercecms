@@ -20,6 +20,12 @@ const translations = {
   fr: frTranslations,
 }
 
+type R2BucketHead = {
+  head: (key: string) => Promise<unknown>
+}
+
+let remoteMediaBucket: R2BucketHead | undefined
+
 const staticMedia = {
   aboutImage: '/src/assets/photos/about/xescomerce_sobremi_03.jpg',
   landingBackground: '/src/assets/taller.jpg',
@@ -34,7 +40,9 @@ async function getSeedConfig() {
     }
 
     console.info('Seeding remote Cloudflare D1 and R2.')
-    return (await import('../src/payload.config.cloudflare')).default
+    const cloudflareConfig = await import('../src/payload.config.cloudflare')
+    remoteMediaBucket = cloudflareConfig.cloudflare.env.R2
+    return cloudflareConfig.default
   }
 
   return (await import('../src/payload.config')).default
@@ -136,7 +144,29 @@ async function ensureMedia(
     },
   })
 
-  if (result.docs[0]) return result.docs[0].id
+  const existingMedia = result.docs[0]
+  if (existingMedia) {
+    if (
+      remoteMediaBucket &&
+      typeof existingMedia.filename === 'string' &&
+      !(await remoteMediaBucket.head(existingMedia.filename))
+    ) {
+      await payload.update({
+        collection: 'media',
+        data: {
+          alt,
+          legacyPath,
+        },
+        filePath: absolutePath,
+        id: existingMedia.id,
+        overrideAccess: true,
+        overwriteExistingFiles: true,
+      })
+      console.info(`Restored missing R2 media object: ${existingMedia.filename}`)
+    }
+
+    return existingMedia.id
+  }
 
   const media = await payload.create({
     collection: 'media',
@@ -337,7 +367,11 @@ async function seedNewsItems(
   let imported = 0
 
   for (const [order, [slug, item]] of Object.entries(news).entries()) {
-    if (skipExisting && (await findDocument(payload, 'news', slug))) continue
+    if (skipExisting && (await findDocument(payload, 'news', slug))) {
+      await mediaId(item.thumbnail, item.name)
+      await resolveMediaIds(mediaId, item.images ?? [], item.name)
+      continue
+    }
 
     const thumbnailId = await mediaId(item.thumbnail, item.name)
     const imageIds = await resolveMediaIds(mediaId, item.images ?? [], item.name)
@@ -382,13 +416,14 @@ async function seedCategories(
   let imported = 0
 
   for (const [order, [slug, thumbnail]] of Object.entries(categoryPhotos).entries()) {
+    const thumbnailUrl = typeof thumbnail === 'string' ? thumbnail : thumbnail.src
     const existing = await findDocument(payload, 'categories', slug)
     if (skipExisting && existing) {
+      await mediaId(thumbnailUrl, `${slug} category`)
       categoryIds.set(slug, existing.id)
       continue
     }
 
-    const thumbnailUrl = typeof thumbnail === 'string' ? thumbnail : thumbnail.src
     const imageId = await mediaId(thumbnailUrl, `${slug} category`)
     await createLocalizedDocument(
       payload,
@@ -427,7 +462,11 @@ async function seedArtworks(
   let imported = 0
 
   for (const [order, [slug, artwork]] of Object.entries(artworks).entries()) {
-    if (skipExisting && (await findDocument(payload, 'artworks', slug))) continue
+    if (skipExisting && (await findDocument(payload, 'artworks', slug))) {
+      await mediaId(artwork.thumbnail, artwork.name)
+      await resolveMediaIds(mediaId, artwork.images ?? [], artwork.name)
+      continue
+    }
 
     const thumbnailId = await mediaId(artwork.thumbnail, artwork.name)
     const imageIds = await resolveMediaIds(mediaId, artwork.images ?? [], artwork.name)

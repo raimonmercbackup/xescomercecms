@@ -10,6 +10,9 @@
 		"nodejs_compat",
 		"global_fetch_strictly_public"
 	],
+	"observability": {
+		"enabled": true
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS",
@@ -26,6 +29,7 @@
 		{
 			"binding": "R2",
 			"bucket_name": "xescomercecms-media",
+			"remote": true,
 		},
 		{
 			"bucket_name": "xescomercecms-media",

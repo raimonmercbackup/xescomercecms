@@ -65,7 +65,7 @@ const cloudflareLogger = {
   silent: () => {},
 } as unknown as PayloadLogger
 
-const cloudflare: CloudflareContext =
+export const cloudflare: CloudflareContext =
   isCLI || !isProduction || isCloudflareBuild
     ? await getCloudflareContextFromWrangler()
     : await getCloudflareContext({ async: true })
