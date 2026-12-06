@@ -69,8 +69,8 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
-    categories: Category;
     artworks: Artwork;
+    categories: Category;
     news: News;
     videos: Video;
     'payload-kv': PayloadKv;
@@ -82,8 +82,8 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     artworks: ArtworksSelect<false> | ArtworksSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -164,6 +164,7 @@ export interface Media {
   id: number;
   alt: string;
   legacyPath?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -173,26 +174,6 @@ export interface Media {
   filesize?: number | null;
   width?: number | null;
   height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * Manage the categories used to organize artwork in the public gallery.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  name: string;
-  /**
-   * Generated from the category name when first created.
-   */
-  slug: string;
-  thumbnail: number | Media;
-  order: number;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * Manage artwork entries by category. Add a cover image and optional gallery images, then publish when ready.
@@ -221,6 +202,24 @@ export interface Artwork {
   editor?: string | null;
   order: number;
   published: boolean;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Manage the categories used to organize artwork in the public gallery.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * Generated from the category name when first created.
+   */
+  slug: string;
+  thumbnail: number | Media;
+  order: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -303,12 +302,12 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'categories';
-        value: number | Category;
-      } | null)
-    | ({
         relationTo: 'artworks';
         value: number | Artwork;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
       } | null)
     | ({
         relationTo: 'news';
@@ -390,6 +389,7 @@ export interface UsersSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   legacyPath?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -399,20 +399,6 @@ export interface MediaSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
- */
-export interface CategoriesSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  thumbnail?: T;
-  order?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -432,6 +418,18 @@ export interface ArtworksSelect<T extends boolean = true> {
   editor?: T;
   order?: T;
   published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  thumbnail?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }

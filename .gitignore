@@ -12,10 +12,15 @@ dist
 dist-ssr
 *.local
 .next
+.open-next
+.wrangler
 /media
 /payload.db
 /payload.db-shm
 /payload.db-wal
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 *.tsbuildinfo
 .payload-seed.mjs
 

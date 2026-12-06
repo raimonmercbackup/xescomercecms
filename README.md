@@ -13,4 +13,21 @@ The public website is available at `http://localhost:3000`; the CMS admin is at 
 
 Stop the dev server before running `npm run seed:news` or `npm run seed:gallery`, then restart it. `seed:news` imports the current news and images; `seed:gallery` imports the current categories, artworks, and images. Both commands only create missing entries, so rerunning them leaves existing CMS entries and edits unchanged. New news and artworks are drafts until published in the admin. Do not run `npm run seed:legacy` for this staged setup: it imports all legacy content into Payload at once.
 
-The project now requires a Node.js host; the previous static GitHub Pages deployment script is no longer applicable. With the current SQLite and local-media setup, production hosting must provide persistent writable storage for the database and uploaded files; an ephemeral filesystem can lose CMS content.
+The previous static GitHub Pages deployment script is no longer applicable. The normal local setup continues to use SQLite and the local `media/` directory. A Node.js production host must provide persistent writable storage for both.
+
+## Cloudflare Workers deployment
+
+The Cloudflare deployment uses a separate Payload configuration: Workers runs the Next.js app, D1 stores CMS records, and R2 stores uploaded media. The normal `npm run dev` workflow and local SQLite database remain unchanged.
+
+1. Install dependencies with `npm install`.
+2. Authenticate Wrangler with `npx wrangler login`.
+3. Create a D1 database with `npx wrangler d1 create xescomercecms`, then replace `REPLACE_WITH_D1_DATABASE_ID` in `wrangler.jsonc` with the returned ID.
+4. Create the R2 bucket with `npx wrangler r2 bucket create xescomercecms-media`.
+5. Copy `.dev.vars.example` to `.dev.vars` and set a private `PAYLOAD_SECRET`. Do not commit `.dev.vars`.
+6. Generate and commit the Payload schema migration with `npm run cf:migrate:create`.
+7. Test the Worker locally with `npm run cf:preview`.
+8. Add the production secret with `npx wrangler secret put PAYLOAD_SECRET`, then deploy with `npm run cf:deploy`.
+
+`cf:deploy` applies Payload migrations to the remote D1 database before deploying the Worker. Cloudflare configuration and local preview use the `D1` and `R2` bindings in `wrangler.jsonc`. The Cloudflare media configuration disables crop and focal-point editing because those features require image-processing support not available in the Worker runtime.
+
+This setup does **not** copy existing records from `payload.db` or files from `media/` into D1/R2. Keep the current site and database unchanged until that content has been migrated and verified on the Cloudflare preview deployment. Do not change the live domain's DNS as part of these setup steps.

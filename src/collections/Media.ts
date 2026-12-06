@@ -32,3 +32,12 @@ export const Media: CollectionConfig = {
     mimeTypes: ['image/*', 'application/pdf'],
   },
 }
+
+export const CloudflareMedia: CollectionConfig = {
+  ...Media,
+  upload: {
+    mimeTypes: ['image/*', 'application/pdf'],
+    crop: false,
+    focalPoint: false,
+  },
+}
