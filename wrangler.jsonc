@@ -6,19 +6,19 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
   },
   "d1_databases": [
     {
-      "binding": "D1",
+      "binding": "DB",
       "database_name": "xescomercecms",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
-    }
+      "database_id": "82053d2f-c2d4-408c-90d1-d03bf32b9292",
+    },
   ],
   "r2_buckets": [
     {
       "binding": "R2",
-      "bucket_name": "xescomercecms-media"
-    }
-  ]
+      "bucket_name": "xescomercecms-media",
+    },
+  ],
 }
