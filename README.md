@@ -28,7 +28,7 @@ The Cloudflare deployment uses a separate Payload configuration: Workers runs th
 7. Test the Worker locally with `npm run cf:preview`.
 8. Add the production secret with `npx wrangler secret put PAYLOAD_SECRET`, then deploy with `npm run cf:deploy`.
 
-`cf:deploy` applies Payload migrations to the remote D1 database before deploying the Worker. Cloudflare configuration and local preview use the `D1` and `R2` bindings in `wrangler.jsonc`. The Cloudflare media configuration disables crop and focal-point editing because those features require image-processing support not available in the Worker runtime.
+`cf:deploy` applies Payload migrations to the remote D1 database before deploying the Worker. Cloudflare configuration and local preview use the `DB` and `R2` bindings in `wrangler.jsonc`. The Cloudflare media configuration disables crop and focal-point editing because those features require image-processing support not available in the Worker runtime.
 
 For Cloudflare Workers Builds, set the repository root as the root directory, use `npm run cf:build` as the build command, and `npx opennextjs-cloudflare deploy` as the deploy command. `npm run build` only creates the regular Next.js output; the deploy command requires the `.open-next/` output created by `cf:build`. Run `npm run cf:migrate:remote` before the first deployment and whenever you add a Payload schema migration.
 
