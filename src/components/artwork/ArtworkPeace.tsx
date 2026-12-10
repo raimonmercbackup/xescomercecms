@@ -3,10 +3,8 @@ import { useGallerySnapshot } from '../../data/GalleryManager';
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
 import { useTranslation } from "react-i18next";
+import ContentMedia from "./ContentMedia";
 
 interface ArtworkPeaceProps {
   id: string;
@@ -19,80 +17,53 @@ const ArtworkPeace: React.FC<ArtworkPeaceProps> = ({ id }) => {
 
   if (!artwork) return null;
 
-  const settings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    adaptiveHeight: true,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    pauseOnHover: true,
-  };
+  const images = (artwork.images ?? []).map((image) =>
+    typeof image === "string" ? image : image.src,
+  );
+  const thumbnail = typeof artwork.thumbnail === "string"
+    ? artwork.thumbnail
+    : artwork.thumbnail.src;
+  const displayedImages = images.length > 0 ? images : [thumbnail];
 
   return (
-    <div className="bg-white mx-auto my-5 p-5 overflow-hidden">
-      <div className="flex flex-col md:flex-row items-start">
-        {/* Image Container */}
-        <div className="order-1 md:order-2 w-full md:w-[40%] max-h-[300px] md:max-h-full mb-4 md:mb-0 md:ml-4">
-          {artwork.images && artwork.images.length > 1 ? (
-            <Slider {...settings}>
-              {artwork.images.map((image, index) => (
-                <div key={index}>
-                  <img
-                    className="w-full h-auto block object-contain"
-                    src={typeof image === "string" ? image : image.src}
-                    alt={`${artwork.name} - ${index}`}
-                  />
-                </div>
-              ))}
-            </Slider>
-          ) : (
-            <img
-              className="w-full mb-[15px] h-auto block object-contain"
-              src={(() => {
-                const image = artwork.images?.length === 1 ? artwork.images[0] : artwork.thumbnail;
-                return typeof image === "string" ? image : image.src;
-              })()}
-              alt={artwork.name}
-            />
-          )}
-        </div>
+    <article className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10">
+      <div className="order-1 min-w-0 lg:order-2">
+        <ContentMedia images={displayedImages} alt={artwork.name} />
+      </div>
 
-        {/* Text Container */}
-        <div className="order-2 md:order-1 flex-1 min-w-[50%] text-justify text-gray-900">
+      <div className="order-2 min-w-0 text-left leading-relaxed text-gray-900 lg:order-1">
+        <div className="mb-5 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#e1dbcf] pb-4 text-sm text-gray-700">
           {artwork.editor && (
-            <p className="my-2 text-gray-700">
-              <strong className="text-gray-900">{t('assets.terms.editor')}:</strong> {artwork.editor}
+            <p>
+              <strong className="font-medium text-gray-900">{t('assets.terms.editor')}:</strong> {artwork.editor}
             </p>
           )}
           {artwork.technique && (
-            <p className="my-2 text-gray-700">
-              <strong className="text-gray-900">{t('assets.terms.technique')}:</strong>{" "}
+            <p>
+              <strong className="font-medium text-gray-900">{t('assets.terms.technique')}:</strong>{" "}
               {artwork.technique.startsWith("assets.") ? t(artwork.technique) : artwork.technique}
             </p>
           )}
           {artwork.dimensions && (
-            <p className="my-2 text-gray-700">
-              <strong className="text-gray-900">{t('assets.terms.dimensions')}:</strong> {artwork.dimensions}
+            <p>
+              <strong className="font-medium text-gray-900">{t('assets.terms.dimensions')}:</strong> {artwork.dimensions}
             </p>
           )}
           {artwork.location && (
-            <p className="my-2 text-gray-700">
-              <strong className="text-gray-900">{t('assets.terms.location')}:</strong>{" "}
+            <p>
+              <strong className="font-medium text-gray-900">{t('assets.terms.location')}:</strong>{" "}
               {artwork.location.startsWith("assets.") ? t(artwork.location) : artwork.location}
             </p>
           )}
-          <p className="my-2 text-gray-700">
-            <strong className="text-gray-900">{t('assets.terms.year')}:</strong> {artwork.year}
+          <p>
+            <strong className="font-medium text-gray-900">{t('assets.terms.year')}:</strong> {artwork.year}
           </p>
-          <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
-            {t(artwork.description)}
-          </ReactMarkdown>
         </div>
+        <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
+          {t(artwork.description)}
+        </ReactMarkdown>
       </div>
-    </div>
+    </article>
   );
 };
 

@@ -1,6 +1,7 @@
 import ReactMarkdown from 'react-markdown'
 import rehypeRaw from 'rehype-raw'
 import rehypeSanitize from 'rehype-sanitize'
+import ContentMedia from '@/components/artwork/ContentMedia'
 import type { PublicDetail } from '@/data/publicContent'
 import type { SiteLocale } from '@/utils/siteLocale'
 import type { Media } from '@/payload-types'
@@ -117,64 +118,58 @@ export default function ContentDetail({ content, locale }: ContentDetailProps) {
             <p className="mb-6 text-center text-lg text-gray-700">{content.item.subtitle}</p>
           )}
 
-          <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            {displayedImages.length > 0 && (
-              <div className="space-y-4">
-                {displayedImages.map((image, index) => (
-                  <img
-                    key={`${image}-${index}`}
-                    className="h-auto max-h-[70vh] w-full object-contain"
-                    src={image}
-                    alt={`${item.name} - ${index + 1}`}
-                  />
-                ))}
-              </div>
-            )}
-
-            <div className="min-w-0 text-justify text-gray-900">
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10">
+            <div className="order-2 min-w-0 text-left leading-relaxed text-gray-900 lg:order-1">
               {content.kind === 'news' ? (
                 <>
+                  {content.item.subtitle && (
+                    <p className="mb-4 text-lg italic text-gray-700">{content.item.subtitle}</p>
+                  )}
+                  <div className="mb-5 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#e1dbcf] pb-4 text-sm text-gray-700">
                   {content.item.date && (
-                    <p className="my-2 text-gray-700">
+                    <p>
                       <strong>{text.date}:</strong> {formatDate(content.item.date, locale)}
                     </p>
                   )}
                   {content.item.location && (
-                    <p className="my-2 text-gray-700">
+                    <p>
                       <strong>{text.location}:</strong> {content.item.location}
                     </p>
                   )}
                   {content.item.space && (
-                    <p className="my-2 text-gray-700">
+                    <p>
                       <strong>{text.space}:</strong> {content.item.space}
                     </p>
                   )}
+                  </div>
                 </>
               ) : (
                 <>
+                  <div className="mb-5 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#e1dbcf] pb-4 text-sm text-gray-700">
                   {content.item.editor && (
-                    <p className="my-2 text-gray-700">
+                    <p>
                       <strong>{text.editor}:</strong> {content.item.editor}
                     </p>
                   )}
                   {content.item.technique && (
-                    <p className="my-2 text-gray-700">
+                    <p>
                       <strong>{text.technique}:</strong> {content.item.technique}
                     </p>
                   )}
                   {content.item.dimensions && (
-                    <p className="my-2 text-gray-700">
+                    <p>
                       <strong>{text.dimensions}:</strong> {content.item.dimensions}
                     </p>
                   )}
                   {content.item.location && (
-                    <p className="my-2 text-gray-700">
+                    <p>
                       <strong>{text.location}:</strong> {content.item.location}
                     </p>
                   )}
-                  <p className="my-2 text-gray-700">
+                  <p>
                     <strong>{text.year}:</strong> {content.item.year}
                   </p>
+                  </div>
                 </>
               )}
 
@@ -182,6 +177,11 @@ export default function ContentDetail({ content, locale }: ContentDetailProps) {
                 {item.description}
               </ReactMarkdown>
             </div>
+            {displayedImages.length > 0 && (
+              <div className="order-1 min-w-0 lg:order-2">
+                <ContentMedia images={displayedImages} alt={item.name} />
+              </div>
+            )}
           </div>
         </article>
       </main>

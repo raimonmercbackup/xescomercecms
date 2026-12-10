@@ -1,0 +1,109 @@
+.mediaStage {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 260px;
+  aspect-ratio: 4 / 3;
+  max-height: min(55vh, 560px);
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  background: #f3f0e9;
+  padding: 1rem 2.5rem;
+}
+
+.mediaImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.carousel {
+  width: 100%;
+  height: 100%;
+}
+
+.carousel :global(.slick-list),
+.carousel :global(.slick-track),
+.carousel :global(.slick-slide),
+.carousel :global(.slick-slide > div) {
+  height: 100%;
+}
+
+.carousel :global(.slick-track) {
+  display: flex;
+  align-items: center;
+}
+
+.slide {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 1.75rem;
+}
+
+.carousel :global(.slick-prev),
+.carousel :global(.slick-next) {
+  z-index: 1;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgb(36 33 29 / 72%);
+}
+
+.carousel :global(.slick-prev) {
+  left: -2rem;
+}
+
+.carousel :global(.slick-next) {
+  right: -2rem;
+}
+
+.carousel :global(.slick-prev)::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 2px solid #fff;
+  border-right: 2px solid #fff;
+  content: '';
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(225deg);
+}
+
+.carousel :global(.slick-next)::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 2px solid #fff;
+  border-right: 2px solid #fff;
+  content: '';
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.carousel :global(.slick-dots) {
+  bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .mediaStage {
+    max-height: 40vh;
+    min-height: 220px;
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+
+  .carousel :global(.slick-prev) {
+    left: -1.75rem;
+  }
+
+  .carousel :global(.slick-next) {
+    right: -1.75rem;
+  }
+}

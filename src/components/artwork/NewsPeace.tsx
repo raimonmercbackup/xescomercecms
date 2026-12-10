@@ -3,10 +3,8 @@ import { useNewsSnapshot } from '../../data/NewsManager';
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
 import { useTranslation } from "react-i18next";
+import ContentMedia from "./ContentMedia";
 
 interface NewsPeaceProps {
   id: string;
@@ -19,71 +17,48 @@ const NewsPeace: React.FC<NewsPeaceProps> = ({ id }) => {
 
   if (!news) return null;
 
-  const settings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    adaptiveHeight: true,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    pauseOnHover: true,
-  };
-
   const formattedDate = news.date? new Date(news.date).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   }) : null;
+  const images = news.images ?? [];
+  const coverImage = images[0] ?? news.thumbnail;
+  const coverImageUrl = typeof coverImage === "string" ? coverImage : coverImage.src;
+  const displayedImages = images.length > 0
+    ? images.map((image) => typeof image === "string" ? image : image.src)
+    : [coverImageUrl];
 
   return (
-    <div className="bg-white mx-auto my-5 p-5 overflow-hidden">
-      <div className="flex flex-col md:flex-row items-start">
-        {/* Image Container */}
-        <div className="order-1 md:order-2 w-full md:w-[40%] max-h-[300px] md:max-h-full mb-4 md:mb-0 md:ml-4">
-          {news.images && news.images.length >= 1 ? (
-            <Slider {...settings}>
-              {news.images.map((image, index) => (
-                <div key={index}>
-                  <img
-                    className="w-full h-auto block object-contain"
-                    src={typeof image === "string" ? image : image.src}
-                    alt={`${news.name} - ${index}`}
-                  />
-                </div>
-              ))}
-            </Slider>
-          ) : (
-            <img
-              className="w-full mb-[15px] h-auto block object-contain"
-              src={typeof news.thumbnail === "string" ? news.thumbnail : news.thumbnail.src}
-              alt={news.name}
-            />
-          )}
-        </div>
+    <article className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10">
+      <div className="order-1 min-w-0 lg:order-2">
+        <ContentMedia images={displayedImages} alt={news.name} />
+      </div>
 
-        {/* Text Container */}
-        <div className="order-2 md:order-1 flex-1 min-w-[50%] text-justify text-gray-900">
+      <div className="order-2 min-w-0 text-left leading-relaxed text-gray-900 lg:order-1">
+        {news.subtitle && (
+          <p className="mb-4 text-lg italic text-gray-700">{t(news.subtitle)}</p>
+        )}
+        <div className="mb-5 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#e1dbcf] pb-4 text-sm text-gray-700">
           {news.location && (
-            <p className="my-2 text-gray-700">
-              <strong className="text-gray-900">{t('assets.terms.location')}:</strong> {news.location}
+            <p>
+              <strong className="font-medium text-gray-900">{t('assets.terms.location')}:</strong> {news.location}
             </p>
           )}
           {news.space && (
-            <p className="my-2 text-gray-700">
-              <strong className="text-gray-900">{t('newsletter.space')}:</strong> {news.space}
+            <p>
+              <strong className="font-medium text-gray-900">{t('newsletter.space')}:</strong> {news.space}
             </p>
           )}
-          <p className="my-2 text-gray-700">
-            <strong className="text-gray-900">{t('newsletter.date')}:</strong> {formattedDate}
+          <p>
+            <strong className="font-medium text-gray-900">{t('newsletter.date')}:</strong> {formattedDate}
           </p>
-          <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
-            {t(news.description)}
-          </ReactMarkdown>
         </div>
+        <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
+          {t(news.description)}
+        </ReactMarkdown>
       </div>
-    </div>
+    </article>
   );
 };
 
