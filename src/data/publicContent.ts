@@ -76,6 +76,20 @@ export const findPublicDetail = cache(
   },
 )
 
+export const findPublicMusic = cache(async (locale: SiteLocale): Promise<Musica[]> => {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'musica',
+    depth: 1,
+    limit: 1000,
+    locale,
+    overrideAccess: false,
+    sort: 'order',
+  })
+
+  return result.docs
+})
+
 export const publicCategoryExists = cache(async (slug: string, locale: SiteLocale) => {
   const payload = await getPayloadClient()
   const result = await payload.find({

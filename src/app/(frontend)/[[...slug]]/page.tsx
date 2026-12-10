@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { cookies, headers } from 'next/headers'
 import { notFound } from 'next/navigation'
+import AliciaPage from '../AliciaPage'
 import ContentDetail from '../ContentDetail'
 import SiteClient from '../SiteClient'
 import { findPublicDetail, publicCategoryExists } from '@/data/publicContent'
@@ -38,6 +39,15 @@ function getMetaDescription(value: string): string {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const segments = ((await params).slug ?? []).map((segment) => segment.toLowerCase())
+  if (segments.length === 1 && segments[0] === 'alicia') {
+    return {
+      alternates: {
+        canonical: '/alicia',
+      },
+      title: 'Alícia | Xesco Mercé',
+    }
+  }
+
   if (segments.length !== 2) return {}
 
   const locale = await getRequestLocale()
@@ -91,6 +101,10 @@ export default async function Page({ params }: PageProps) {
   }
 
   const locale = await getRequestLocale()
+  if (segments.length === 1 && segments[0] === 'alicia') {
+    return <AliciaPage locale={locale} />
+  }
+
   if (segments.length === 1 && (await publicCategoryExists(segments[0], locale))) {
     return <SiteClient />
   }
