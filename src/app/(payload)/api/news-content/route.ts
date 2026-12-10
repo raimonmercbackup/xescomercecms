@@ -30,7 +30,7 @@ export async function GET(request: Request) {
     limit: 1000,
     locale,
     overrideAccess: false,
-    sort: '-date',
+    sort: 'order',
   })
 
   return Response.json(

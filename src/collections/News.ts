@@ -3,10 +3,10 @@ import { slugify } from '../utils/slugify'
 
 export const News: CollectionConfig = {
   slug: 'news',
-  defaultSort: '-date',
+  defaultSort: 'order',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'date', 'published'],
+    defaultColumns: ['name', 'order', 'date', 'published'],
     description:
       'Create and manage news and exhibition announcements. Complete the Catalan title and description, add a cover image, and publish when ready.',
   },
@@ -111,7 +111,7 @@ export const News: CollectionConfig = {
       required: true,
       defaultValue: 0,
       admin: {
-        description: 'Optional tie-breaker for items with the same date.',
+        description: 'Lower numbers appear first. Use unique values to control the order; date does not determine position.',
       },
     },
     {

@@ -6,7 +6,7 @@ export const Artworks: CollectionConfig = {
   defaultSort: 'order',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'category', 'year', 'published'],
+    defaultColumns: ['name', 'category', 'order', 'year', 'published'],
     description:
       'Manage artwork entries by category. Add a cover image and optional gallery images, then publish when ready.',
   },
@@ -124,6 +124,9 @@ export const Artworks: CollectionConfig = {
       type: 'number',
       required: true,
       defaultValue: 0,
+      admin: {
+        description: 'Lower numbers appear first. Use unique values to control the order.',
+      },
     },
     {
       name: 'published',

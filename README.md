@@ -9,7 +9,7 @@ The website now runs as a Next.js application with Payload CMS at the repository
 3. Add `PAYLOAD_SECRET` and `DATABASE_URL` from `.env.example` to the existing root `.env` file. Do not replace existing local environment values.
 4. Start the website and CMS with `npm run dev`.
 
-The public website is available at `http://localhost:3000`; the CMS admin is at `http://localhost:3000/admin`. Create the first admin user when Payload prompts you. News and categorized artwork are managed in Payload and support Catalan, Spanish, English, and French; the other website sections continue to use their original static content.
+The public website is available at `http://localhost:3000`; the CMS admin is at `http://localhost:3000/admin`. Create the first admin user when Payload prompts you. News and categorized artwork are managed in Payload and support Catalan, Spanish, English, and French; the other website sections continue to use their original static content. News and artworks are displayed by their `Order` value (ascending, so lower numbers appear first); news dates do not determine display order. Use unique `Order` values in Payload to choose the sequence.
 
 Stop the dev server before running `npm run seed:news` or `npm run seed:gallery`, then restart it. These commands target the local SQLite database. `seed:news` imports the current news and images; `seed:gallery` imports the current categories, artworks, and images. Both commands only create missing entries, so rerunning them leaves existing CMS entries and edits unchanged. New news and artworks are drafts until published in the admin. Do not run `npm run seed:legacy` for this staged setup: it imports all legacy content into Payload at once.
 
