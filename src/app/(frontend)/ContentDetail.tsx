@@ -10,6 +10,7 @@ import { getYouTubeEmbedUrl } from '@/utils/youtubeUrl'
 interface ContentDetailProps {
   content: PublicDetail
   locale: SiteLocale
+  fromAlicia?: boolean
 }
 
 const labels = {
@@ -83,7 +84,7 @@ function formatDate(value: string | null | undefined, locale: SiteLocale): strin
     : new Intl.DateTimeFormat(dateLocales[locale], { dateStyle: 'long' }).format(date)
 }
 
-export default function ContentDetail({ content, locale }: ContentDetailProps) {
+export default function ContentDetail({ content, locale, fromAlicia = false }: ContentDetailProps) {
   const isNews = content.kind === 'news'
   const isMusic = content.kind === 'music'
   const item = content.item
@@ -98,7 +99,14 @@ export default function ContentDetail({ content, locale }: ContentDetailProps) {
   const displayedImages = images.length > 0 ? images : thumbnail ? [thumbnail] : []
   const embedUrl =
     content.kind === 'music' ? getYouTubeEmbedUrl(content.item.url) : null
-  const backHref = isNews ? '/news' : isMusic ? '/musica' : `/${content.category.slug}`
+  const backHref =
+    isMusic && fromAlicia
+      ? '/alicia'
+      : isNews
+        ? '/news'
+        : isMusic
+          ? '/musica'
+          : `/${content.category.slug}`
   const backLabel = isNews ? text.backToNews : text.backToGallery
 
   return (

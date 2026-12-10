@@ -12,6 +12,7 @@ export const dynamic = 'force-dynamic'
 
 interface PageProps {
   params: Promise<{ slug?: string[] }>
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
 async function getRequestLocale(): Promise<SiteLocale> {
@@ -93,7 +94,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
-export default async function Page({ params }: PageProps) {
+export default async function Page({ params, searchParams }: PageProps) {
   const segments = ((await params).slug ?? []).map((segment) => segment.toLowerCase())
 
   if (segments.length === 0 || (segments.length === 1 && segments[0] === 'news')) {
@@ -111,7 +112,16 @@ export default async function Page({ params }: PageProps) {
 
   if (segments.length === 2) {
     const content = await findPublicDetail(segments.join('/'), locale)
-    if (content) return <ContentDetail content={content} locale={locale} />
+    if (content) {
+      const { from } = await searchParams
+      return (
+        <ContentDetail
+          content={content}
+          locale={locale}
+          fromAlicia={content.kind === 'music' && from === 'alicia'}
+        />
+      )
+    }
   }
 
   notFound()

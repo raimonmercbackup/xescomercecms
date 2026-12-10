@@ -36,7 +36,7 @@ function MusicThumbnail({ item }: { item: Musica }) {
 
   return (
     <Link
-      href={`/musica/${encodeURIComponent(item.slug)}`}
+      href={`/musica/${encodeURIComponent(item.slug)}?from=alicia`}
       aria-label={item.name}
       className="group relative block aspect-square w-full max-w-[220px] flex-[0_1_220px] bg-[url('/assets/diapositiva.png')] bg-cover bg-center transition-transform duration-300 hover:-translate-y-1 hover:drop-shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
     >
