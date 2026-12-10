@@ -44,7 +44,7 @@ const Contact: React.FC = () => {
           <img
             src={settings.heartImage}
             alt="Floating Center Image"
-            className={`object-contain animate-pulseheart`}
+            className="object-contain heart-beat"
           />
         </div>
 

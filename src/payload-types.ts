@@ -221,6 +221,9 @@ export interface Artwork {
   technique?: string | null;
   dimensions?: string | null;
   editor?: string | null;
+  /**
+   * Lower numbers appear first. Use unique values to control the order.
+   */
   order: number;
   published: boolean;
   updatedAt: string;
@@ -250,7 +253,7 @@ export interface News {
   location?: string | null;
   space?: string | null;
   /**
-   * Optional tie-breaker for items with the same date.
+   * Lower numbers appear first. Use unique values to control the order; date does not determine position.
    */
   order: number;
   published: boolean;

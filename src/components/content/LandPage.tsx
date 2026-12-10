@@ -42,10 +42,10 @@ const LandPage: React.FC<LandPageProps> = ({
   };
 
   const animationClass = returnLandPage
-    ? "animate-scaledown"
+    ? "heart-return"
     : scale === 10
-    ? "animate-scaleup"
-    : "animate-pulseheart";
+    ? "heart-expand"
+    : "heart-beat";
 
   return (
     <div
@@ -55,7 +55,7 @@ const LandPage: React.FC<LandPageProps> = ({
       <img
         src={settings.heartImage}
         alt="Floating Center Image"
-        className={`object-contain ${animationClass}`}
+        className={`object-contain cursor-pointer ${animationClass}`}
         onClick={handleOnClick}
       />
     </div>
