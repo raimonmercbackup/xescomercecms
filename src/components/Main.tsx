@@ -52,7 +52,7 @@ const Main: React.FC<MainProps> = ({ setActiveTab, goToTab, setOpenPopup, setGoT
   }, [setActiveTab]);
 
     return (
-      <div className="bg-[#FAF9F6] px-5 text-left text-[#444444] md:px-8 md:text-justify lg:px-12">
+      <div className="bg-[#FAF9F6] px-5 text-left text-[#444444] md:px-8 lg:px-12">
         {sections.map(({ id, component }) => (
           <div 
             id={id} 

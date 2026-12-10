@@ -20,7 +20,7 @@ const FrameThumbnail: React.FC<FrameThumbnailProps> = ({ name, imageUrl, onClick
     <button
       type="button"
       aria-label={subtitle ? `${displayName}, ${subtitle}` : displayName}
-      className={`group relative mx-auto block cursor-pointer appearance-none border-0 bg-[url('/assets/diapositiva.png')] bg-cover bg-center p-0 text-left transition-transform duration-300 hover:-translate-y-1 hover:drop-shadow-md ${
+      className={`group relative mx-auto block cursor-pointer appearance-none border-0 bg-[url('/assets/diapositiva.png')] bg-cover bg-center p-0 text-left transition-transform duration-300 hover:-translate-y-1 hover:drop-shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
         isBig ? "w-[290px] h-[290px] md:w-[290px] md:h-[290px]" : "w-[150px] h-[150px] md:w-[220px] md:h-[220px]"
       }`}
       onClick={onClick}
