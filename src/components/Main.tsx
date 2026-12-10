@@ -39,7 +39,7 @@ const Main: React.FC<MainProps> = ({ setActiveTab, goToTab, setOpenPopup, setGoT
           setActiveTab(entry.target.id);
         }
       });
-    }, { threshold: 0.5 });
+    }, { rootMargin: "-30% 0px -60% 0px", threshold: 0 });
 
     sectionIds.forEach(sectionId => {
       const element = document.getElementById(sectionId);
@@ -48,24 +48,16 @@ const Main: React.FC<MainProps> = ({ setActiveTab, goToTab, setOpenPopup, setGoT
       }
     });
 
-    return () => {
-      
-      sectionIds.forEach(sectionId => {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          observer.unobserve(element);
-        }
-      });
-    };
+    return () => observer.disconnect();
   }, [setActiveTab]);
 
     return (
-      <div className="px-[25px] md:px-[50px] text-justify text-[#444444] bg-[#FAF9F6]">
+      <div className="bg-[#FAF9F6] px-5 text-left text-[#444444] md:px-8 md:text-justify lg:px-12">
         {sections.map(({ id, component }) => (
           <div 
             id={id} 
             key={id}
-            className="pt-[15vh] -mt-[10vh]"
+            className="scroll-mt-28 pt-9 pb-5 md:pt-12 md:pb-6"
           >
             {component}
           </div>

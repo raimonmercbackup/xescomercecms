@@ -20,19 +20,19 @@ const Newsletter: React.FC<NewsletterProps> = ({ setOpenPopup }) => {
 
   return (
     <>
-      <div className="flex items-center w-full px-4 pb-10">
+      <div className="flex w-full items-center px-4 pb-8">
         <div className="flex-grow border-t border-gray-300"></div>
-        <p className="text-[25px] md:text-[30px] px-4 text-center whitespace-nowrap">{t("header.newsletter")}</p>
+        <h2 className="px-4 text-center text-[25px] md:text-[30px] whitespace-nowrap">{t("header.newsletter")}</h2>
         <div className="flex-grow border-t border-gray-300"></div>
       </div>
-      <p className="flex-grow text-[20px] md:text-[25px] text-center mb-[20px]">{t("newsletter.description")}</p>
+      <p className="mb-5 text-center text-[20px] md:text-[25px]">{t("newsletter.description")}</p>
       {status === 'loading' && (
         <p className="text-center" aria-live="polite">{t('newsletter.loading')}</p>
       )}
       {status === 'error' && (
         <p className="text-center" role="alert">{t('newsletter.loadError')}</p>
       )}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 w-max mx-auto">
+      <div className="mx-auto grid w-full max-w-[1184px] grid-cols-2 justify-items-center gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {status === 'ready' && Object.entries(news).map(([item, newItem]) => {
           const formattedDate = newItem.date? new Date(newItem.date).toLocaleDateString('en-GB') : null;
           return (

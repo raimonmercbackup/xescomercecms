@@ -59,9 +59,9 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
 
   return (
     <>
-      <div className="flex items-center w-full px-4 pb-10">
+      <div className="flex w-full items-center px-4 pb-8">
         <div className="flex-grow border-t border-gray-300"></div>
-        <p className="text-[25px] md:text-[30px] px-4 text-center whitespace-nowrap">{t("header.gallery")}</p>
+        <h2 className="px-4 text-center text-[25px] md:text-[30px] whitespace-nowrap">{t("header.gallery")}</h2>
         <div className="flex-grow border-t border-gray-300"></div>
       </div>
       {status === 'loading' && (
@@ -70,7 +70,7 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
       {status === 'error' && (
         <p className="text-center" role="alert">{t('gallery.loadError')}</p>
       )}
-      <div className="max-w-6xl mx-auto">
+      <div className="w-full">
         <AnimatePresence mode="wait">
           {selectedCategory ? (
             <motion.div
@@ -80,7 +80,7 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
               exit={{ opacity: 0, x: 300 }}
               transition={{ duration: 0.6 }}
             >
-              <div className="flex items-center justify-between">
+              <div className="mx-auto flex max-w-[1184px] items-center justify-between">
                 <button
                   className="text-[15px] md:text-[20px] text-gray-600 hover:text-black transition-colors duration-300 cursor-pointer flex items-center gap-2"
                   onClick={() => handleGoBack()}
@@ -97,10 +97,10 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
                   {t("gallery.back")}
                 </button>
               </div>
-              <p className="flex-grow text-[20px] md:text-[25px] text-center mb-[20px]">
+              <p className="mb-5 flex-grow text-center text-[20px] md:text-[25px]">
                 {t(categories.find((category) => category.slug === selectedCategory)?.name ?? selectedCategory)}
               </p>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 w-max mx-auto">
+              <div className="mx-auto grid w-full max-w-[1184px] grid-cols-2 justify-items-center gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {(() => {
                   if (selectedCategory === "videos") {
                     const videos = videoManager.getAllVideosIDs();
@@ -143,7 +143,7 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -300 }}
               transition={{ duration: 0.6 }}
-              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 w-max mx-auto"
+              className="mx-auto grid w-full max-w-[1184px] grid-cols-2 justify-items-center gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
             >
               {categories.map((category) => (
                 <FrameThumbnail

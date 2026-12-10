@@ -20,9 +20,9 @@ const Contact: React.FC = () => {
 
   return (
     <>
-      <div className="flex items-center w-full px-4 pb-4">
+      <div className="flex w-full items-center px-4 pb-4">
         <div className="flex-grow border-t border-gray-300"></div>
-        <p className="text-[25px] md:text-[30px] px-4 text-center whitespace-nowrap">{t("header.contact")}</p>
+        <h2 className="px-4 text-center text-[25px] md:text-[30px] whitespace-nowrap">{t("header.contact")}</h2>
         <div className="flex-grow border-t border-gray-300"></div>
       </div>
       <div className={styles.contactContainer}>
@@ -39,7 +39,7 @@ const Contact: React.FC = () => {
         </div>
 
         <div
-          className="relative  h-[40vh] bg-cover bg-center overflow-hidden flex justify-center items-center"
+          className="relative flex h-[30vh] items-center justify-center overflow-hidden bg-cover bg-center md:h-[34vh]"
         >
           <img
             src={settings.heartImage}

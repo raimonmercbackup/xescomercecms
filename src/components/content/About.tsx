@@ -21,26 +21,26 @@ const About: React.FC = () => {
 
   return (
     <>
-      <div className="flex items-center w-full px-4 pb-10">
+      <div className="flex w-full items-center px-4 pb-8">
         <div className="flex-grow border-t border-gray-300"></div>
-        <p className="text-[25px] md:text-[30px] px-4 text-center whitespace-nowrap">{t("header.about")}</p>
+        <h2 className="px-4 text-center text-[25px] md:text-[30px] whitespace-nowrap">{t("header.about")}</h2>
         <div className="flex-grow border-t border-gray-300"></div>
       </div>
       <div className="flex justify-center px-4">
-        <div className="max-w-[1000px]">
-          <div className="order-1 md:order-2 w-full md:w-[100%] max-h-[500px] md:max-h-full mb-4 md:mb-0 md:ml-4">
-            <img src={settings.aboutImage} alt="Xesco Mercé" 
-              className="w-full md:max-w-[500px] mb-[15px] ml-[15px] float-right" />
+        <div className="max-w-[1000px] leading-7 md:leading-8">
+          <div className="mb-4 md:float-right md:mb-2 md:ml-5 md:w-[48%]">
+            <img
+              src={settings.aboutImage}
+              alt="Xesco Mercé"
+              className="block h-auto w-full rounded-sm shadow-sm ring-1 ring-black/10"
+            />
           </div>
           <Text id={"about.description"}/>
           <div className="flex justify-center mt-6">
             <button
               onClick={handelClick}
               disabled={!settings.cvFile}
-              className="px-6 py-2 bg-[#dedde2] text-black rounded hover:bg-[#bebdc2] transition"
-              style={{
-                fontFamily: "'Courier New', Courier, monospace"
-              }}
+              className="rounded bg-[#dedde2] px-6 py-2 font-mono text-black transition hover:bg-[#bebdc2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-600"
             >
               {t("header.cv")}
             </button>
