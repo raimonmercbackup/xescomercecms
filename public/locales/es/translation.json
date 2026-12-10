@@ -17,7 +17,11 @@
     "murals": "Murales",
     "publicacions": "Publicaciones",
     "series": "Series",
-    "videos": "Videos"
+    "videos": "Videos",
+    "musica": "Música"
+  },
+  "music": {
+    "videoUnavailable": "No se pudo cargar el vídeo."
   },
   "about": {
     "description": "Xesco (Francesc Xavier) Mercé Balagué. Ivars d’Urgell (Pla d’Urgell, 1965).<br><br> Artista multidisciplinar. Licenciado en Bellas Artes por la Universidad de Barcelona (1988). Miembro fundador del grupo colectivo de artistas La Xina A.R.T. (1997) y de la red europea de espacios de arte contemporáneo <i>Kanîbal’hopox</i> (2008). Formó el dúo de performance \"DeLuXe\" con Luis Casado. Es profesor de dibujo en la Escuela Isabel de Villena. Ha sido editor y director de la revista de artes y ensayos <i>La Conxinxina</i>. Hasta ahora, ha realizado más de 50 exposiciones individuales y más de 140 colectivas, además de numerosas acciones, instalaciones y esculturas públicas. Su trabajo se ha expuesto en todo el país y el estado, así como en una docena de países de Europa y Asia. <br><br> Su obra plástica abarca casi todas las disciplinas y técnicas: desde la <i>performance</i> hasta la poesía, pasando por el dibujo o la música experimental. Según ha dicho Lucien Verneuil, su obra \"está a medio camino entre la poesía, la ironía, la crítica (y autocrítica del arte), la experimentación y la agitación social\". El crítico de arte Joan Maria Minguet Batllori y el historiador Pau Minguet han escrito sobre él: \"Su obra es una sucesión de desenlaces, respuestas a preguntas nuevas y respuestas a preguntas que ya existían hace muchos años. Respuestas que no son secuenciales y que eliminan las precedentes, entrelazándose en una serie de conclusiones siempre provisionales. Es un artista que tiene la voluntad de trasladarnos a la pregunta, a la inestabilidad. Las certezas siempre juegan a favor del poder, debe pensar. Las incertidumbres invitan al espectador a salir de la molicie o la alienación.\" <br><br> También ha publicado cuatro libros: <i>10 artistas mediterráneos en N.Y.</i>, 1998, <i>Mil novecientos noventa diez</i>, 1999, <i>El desert químic</i>, 2023, y <i>´ (acento cerrado)</i>, 2024. Vive y trabaja en Esplugues de Llobregat y en Ivars d’Urgell, donde tiene su taller.<br>"

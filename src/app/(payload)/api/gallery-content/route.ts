@@ -32,7 +32,7 @@ export async function GET(request: Request) {
 
   const locale = requestedLocale as Locale
   const payload = await getPayload({ config })
-  const [artworks, categories] = await Promise.all([
+  const [artworks, categories, music] = await Promise.all([
     payload.find({
       collection: 'artworks',
       depth: 1,
@@ -45,6 +45,14 @@ export async function GET(request: Request) {
       collection: 'categories',
       depth: 1,
       limit: 100,
+      locale,
+      overrideAccess: false,
+      sort: 'order',
+    }),
+    payload.find({
+      collection: 'musica',
+      depth: 1,
+      limit: 1000,
       locale,
       overrideAccess: false,
       sort: 'order',
@@ -78,6 +86,17 @@ export async function GET(request: Request) {
         thumbnail: getMediaUrl(category.thumbnail),
         order: category.order,
       })),
+      music: Object.fromEntries(
+        music.docs.map((item) => [
+          item.slug,
+          {
+            name: getText(item.name),
+            description: getText(item.description),
+            thumbnail: getMediaUrl(item.thumbnail),
+            url: getText(item.url),
+          },
+        ]),
+      ),
     },
     {
       headers: {

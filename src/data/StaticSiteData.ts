@@ -12,6 +12,7 @@ export const categoryPhotos: Record<string, ImageSource> = {
   publicacions: photos.publicacions.pub1,
   series: photos.series.diccionari.diccionari1,
   videos: photos.videos.videoPortada,
+  musica: photos.instalacions.records.records1,
 }
 
 export const staticCategories: GalleryCategory[] = Object.entries(categoryPhotos).map(

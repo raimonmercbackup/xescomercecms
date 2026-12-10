@@ -1,17 +1,18 @@
 import { useSyncExternalStore } from 'react'
-import type { Artwork, GalleryCategory } from '../types'
+import type { Artwork, GalleryCategory, MusicEntry } from '../types'
 
 export type GalleryLoadStatus = 'loading' | 'ready' | 'error'
 
 export interface GallerySnapshot {
     artworks: Record<string, Artwork>
     categories: GalleryCategory[]
+    music: Record<string, MusicEntry>
     status: GalleryLoadStatus
 }
 
 export class GalleryManager {
     private static instance: GalleryManager | null = null;
-    private snapshot: GallerySnapshot = { artworks: {}, categories: [], status: 'loading' }
+    private snapshot: GallerySnapshot = { artworks: {}, categories: [], music: {}, status: 'loading' }
     private listeners = new Set<() => void>()
 
     private constructor() {}
@@ -33,9 +34,10 @@ export class GalleryManager {
     setData(
         artworks: Record<string, Artwork>,
         categories: GalleryCategory[],
+        music: Record<string, MusicEntry>,
         status: GalleryLoadStatus = 'ready',
     ): void {
-        this.snapshot = { artworks, categories, status }
+        this.snapshot = { artworks, categories, music, status }
         this.listeners.forEach((listener) => listener())
     }
 

@@ -59,6 +59,13 @@ export interface Video  {
     subtitle?: string;
 }
 
+export interface MusicEntry {
+    name: string;
+    description: string;
+    thumbnail: ImageSource;
+    url: string;
+}
+
 export interface SiteSettingsData {
     aboutImage: string;
     landingBackground: string;
@@ -79,5 +86,6 @@ export interface SiteContentData {
     categories: GalleryCategory[];
     news: Record<string, News>;
     videos: Record<string, Video>;
+    music: Record<string, MusicEntry>;
     settings: SiteSettingsData;
 }

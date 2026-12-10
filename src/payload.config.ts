@@ -11,6 +11,7 @@ import { Artworks } from "./collections/Artworks";
 import { Categories } from "./collections/Categories";
 import { News } from "./collections/News";
 import { Videos } from "./collections/Videos";
+import { Musica } from "./collections/Musica";
 import { SiteSettings } from "./globals/SiteSettings";
 
 const secret = process.env.PAYLOAD_SECRET;
@@ -31,7 +32,7 @@ export default buildConfig({
       baseDir: path.resolve(process.cwd(), "src", "app", "(payload)"),
     },
   },
-  collections: [Users, CloudflareMedia, Categories, Artworks, News, Videos],
+  collections: [Users, CloudflareMedia, Categories, Artworks, News, Videos, Musica],
   editor: lexicalEditor(),
   globals: [SiteSettings],
   localization: {

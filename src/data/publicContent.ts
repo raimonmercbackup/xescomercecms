@@ -1,12 +1,13 @@
 import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import type { Artwork, Category, News } from '../payload-types'
+import type { Artwork, Category, Musica, News } from '../payload-types'
 import type { SiteLocale } from '../utils/siteLocale'
 
 export type PublicDetail =
   | { kind: 'news'; item: News }
   | { kind: 'artwork'; item: Artwork; category: Category }
+  | { kind: 'music'; item: Musica }
 
 const getPayloadClient = cache(async () => getPayload({ config }))
 
@@ -33,6 +34,24 @@ export const findPublicDetail = cache(
 
       const item = result.docs[0]
       return item ? { kind: 'news', item } : null
+    }
+
+    if (section === 'musica') {
+      const result = await payload.find({
+        collection: 'musica',
+        depth: 1,
+        limit: 1,
+        locale,
+        overrideAccess: false,
+        where: {
+          slug: {
+            equals: slug,
+          },
+        },
+      })
+
+      const item = result.docs[0]
+      return item ? { kind: 'music', item } : null
     }
 
     const result = await payload.find({

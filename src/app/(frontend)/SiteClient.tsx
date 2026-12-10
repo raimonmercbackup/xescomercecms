@@ -11,7 +11,7 @@ import { NewsManager } from '@/data/NewsManager'
 import { VideoManager } from '@/data/VideoManager'
 import videos from '@/data/VideoData'
 import { staticSiteSettings } from '@/data/StaticSiteData'
-import type { Artwork, GalleryCategory, News } from '@/types'
+import type { Artwork, GalleryCategory, MusicEntry, News } from '@/types'
 import {
   normalizeSiteLocale,
   toHtmlLanguage,
@@ -34,7 +34,11 @@ function isNewsResponse(value: unknown): value is { news: Record<string, News> }
 
 function isGalleryResponse(
   value: unknown,
-): value is { artworks: Record<string, Artwork>; categories: GalleryCategory[] } {
+): value is {
+  artworks: Record<string, Artwork>
+  categories: GalleryCategory[]
+  music: Record<string, MusicEntry>
+} {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -43,7 +47,11 @@ function isGalleryResponse(
     value.artworks !== null &&
     !Array.isArray(value.artworks) &&
     'categories' in value &&
-    Array.isArray(value.categories)
+    Array.isArray(value.categories) &&
+    'music' in value &&
+    typeof value.music === 'object' &&
+    value.music !== null &&
+    !Array.isArray(value.music)
   )
 }
 
@@ -109,13 +117,13 @@ export default function SiteClient() {
           throw new Error('CMS gallery endpoint returned an invalid response.')
         }
 
-        GalleryManager.getInstance().setData(result.artworks, result.categories)
+        GalleryManager.getInstance().setData(result.artworks, result.categories, result.music)
       })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === 'AbortError') return
 
         console.error(`Could not load CMS gallery for locale "${locale}".`, error)
-        GalleryManager.getInstance().setData({}, [], 'error')
+        GalleryManager.getInstance().setData({}, [], {}, 'error')
       })
 
     return () => controller.abort()

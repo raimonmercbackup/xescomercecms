@@ -73,6 +73,7 @@ export interface Config {
     artworks: Artwork;
     news: News;
     videos: Video;
+    musica: Musica;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +87,7 @@ export interface Config {
     artworks: ArtworksSelect<false> | ArtworksSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
+    musica: MusicaSelect<false> | MusicaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -276,6 +278,29 @@ export interface Video {
   createdAt: string;
 }
 /**
+ * Manage music entries shown in the public gallery.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "musica".
+ */
+export interface Musica {
+  id: number;
+  name: string;
+  /**
+   * Generated from the title when this item is first created.
+   */
+  slug: string;
+  description: string;
+  thumbnail: number | Media;
+  url: string;
+  /**
+   * Lower numbers appear first. Use unique values to control the order.
+   */
+  order: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -322,6 +347,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'videos';
         value: number | Video;
+      } | null)
+    | ({
+        relationTo: 'musica';
+        value: number | Musica;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -471,6 +500,20 @@ export interface VideosSelect<T extends boolean = true> {
   subtitle?: T;
   url?: T;
   thumbnail?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "musica_select".
+ */
+export interface MusicaSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  thumbnail?: T;
+  url?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;

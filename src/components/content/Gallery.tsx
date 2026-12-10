@@ -15,7 +15,7 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
   const { t } = useTranslation();
   const galleryManager = GalleryManager.getInstance();
   const videoManager = VideoManager.getInstance();
-  const { categories, status } = useGallerySnapshot()
+  const { categories, music, status } = useGallerySnapshot()
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -117,6 +117,20 @@ const Gallery: React.FC<GalleryProps> = ({ setOpenPopup, setGoToTab }) => {
                         subtitle={videoItem.name}
                       />
                     )})
+                  } else if (selectedCategory === 'musica') {
+                    return Object.entries(music).map(([id, item]) => (
+                      <FrameThumbnail
+                        key={id}
+                        name={item.name}
+                        imageUrl={
+                          item.thumbnail ||
+                          categories.find((category) => category.slug === 'musica')?.thumbnail ||
+                          ''
+                        }
+                        onClick={() => handleClick(id)}
+                        isBig={false}
+                      />
+                    ))
                   } else {
                     const ids = galleryManager.getIdsByType(selectedCategory);
                     return ids.map((id) => {

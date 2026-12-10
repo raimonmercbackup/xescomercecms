@@ -13,7 +13,7 @@ import { useNewsSnapshot } from './data/NewsManager';
 function App() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { artworks } = useGallerySnapshot();
+  const { artworks, music } = useGallerySnapshot();
   const { items: newsItems } = useNewsSnapshot();
   const initialPathSegments = location.pathname.split('/').filter(Boolean);
   const hasInitialRoute = initialPathSegments.length > 0;
@@ -28,7 +28,7 @@ function App() {
     initialNewsRoute && initialPathSegments.length === 2 ? initialPathSegments[1] : null,
   );
   const hasPopupContent = Boolean(
-    openPopup && (artworks[openPopup] || newsItems[openPopup]),
+    openPopup && (artworks[openPopup] || newsItems[openPopup] || music[openPopup]),
   );
   const touchStartRef = useRef<number | null>(null);
 

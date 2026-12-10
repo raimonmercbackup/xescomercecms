@@ -14,6 +14,7 @@ import { Artworks } from './collections/Artworks'
 import { Categories } from './collections/Categories'
 import { News } from './collections/News'
 import { Videos } from './collections/Videos'
+import { Musica } from './collections/Musica'
 import { SiteSettings } from './globals/SiteSettings'
 
 const filename = fileURLToPath(import.meta.url)
@@ -37,6 +38,9 @@ const isCLI = process.argv.some((value) => {
 const isProduction = process.env.NODE_ENV === 'production'
 const isCloudflareBuild = process.env.CLOUDFLARE_BUILD === 'true'
 const useRemoteBindings = process.env.CLOUDFLARE_REMOTE_BINDINGS === 'true'
+const isCloudflareSeed =
+  process.env.SEED_CLOUDFLARE_LOCAL === 'true' ||
+  process.env.SEED_CLOUDFLARE_REMOTE === 'true'
 
 const createLog =
   (level: string, method: typeof console.log) => (objOrMsg: object | string, msg?: string) => {
@@ -66,7 +70,7 @@ const cloudflareLogger = {
 } as unknown as PayloadLogger
 
 export const cloudflare: CloudflareContext =
-  isCLI || !isProduction || isCloudflareBuild
+  isCLI || !isProduction || isCloudflareBuild || isCloudflareSeed
     ? await getCloudflareContextFromWrangler()
     : await getCloudflareContext({ async: true })
 
@@ -85,7 +89,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname, 'app', '(payload)'),
     },
   },
-  collections: [Users, CloudflareMedia, Artworks, Categories, News, Videos],
+  collections: [Users, CloudflareMedia, Artworks, Categories, News, Videos, Musica],
   editor: lexicalEditor(),
   globals: [SiteSettings],
   localization: {

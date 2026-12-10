@@ -8,6 +8,12 @@
       "books": "Libre",
       "contact": "Contact"
     },
+    "thumbnails": {
+      "musica": "Musique"
+    },
+    "music": {
+      "videoUnavailable": "La vidéo n'a pas pu être chargée."
+    },
     "main": {
       "welcomeMessage": "Bonjour",
       "bodyText": "This is the body of the main page. Add your content here to share details about your site or project."

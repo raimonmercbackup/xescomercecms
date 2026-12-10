@@ -44,14 +44,16 @@ try {
     target: 'node22',
   })
 
-  const { seedGalleryOnly, seedLegacy, seedNewsOnly } = await import(
+  const { seedGalleryOnly, seedLegacy, seedMusicOnly, seedNewsOnly } = await import(
     `${pathToFileURL(bundlePath).href}?t=${Date.now()}`
   )
   const seed = process.argv.includes('--gallery-only')
     ? seedGalleryOnly
     : process.argv.includes('--news-only')
       ? seedNewsOnly
-      : seedLegacy
+      : process.argv.includes('--music-only')
+        ? seedMusicOnly
+        : seedLegacy
   await seed()
 } finally {
   if (existsSync(bundlePath)) {

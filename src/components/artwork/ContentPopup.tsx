@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ArtworkPeace from './ArtworkPeace';
 import NewsPeace from './NewsPeace';
+import MusicPeace from './MusicPeace';
 import { useGallerySnapshot } from '../../data/GalleryManager';
 import { useNewsSnapshot } from '../../data/NewsManager';
 import { useTranslation } from "react-i18next";
@@ -12,11 +13,12 @@ interface ContentPopupProps {
 }
 
 const ContentPopup: React.FC<ContentPopupProps> = ({ id, onClose }) => {
-  const { artworks } = useGallerySnapshot()
+  const { artworks, music: musicItems } = useGallerySnapshot()
   const { items: newsItems } = useNewsSnapshot()
   const { t } = useTranslation();
   const artwork = artworks[id] ?? null;
   const news = newsItems[id] ?? null;
+  const music = musicItems[id] ?? null;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -53,10 +55,14 @@ const ContentPopup: React.FC<ContentPopupProps> = ({ id, onClose }) => {
     }
   }, [fadeOut]);
 
-  if (!artwork && !news) return null;
+  if (!artwork && !news && !music) return null;
 
   const isArtwork = !!artwork;
-  const title = isArtwork ? artwork.name : (news ? t(news.name) : '');
+  const title = artwork
+    ? artwork.name
+    : news
+      ? t(news.name)
+      : music?.name ?? '';
 
   return (
     <div
@@ -81,7 +87,13 @@ const ContentPopup: React.FC<ContentPopupProps> = ({ id, onClose }) => {
           </svg>
         </button>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
-          {isArtwork ? <ArtworkPeace id={id} /> : <NewsPeace id={id} />}
+          {isArtwork ? (
+            <ArtworkPeace id={id} />
+          ) : news ? (
+            <NewsPeace id={id} />
+          ) : (
+            <MusicPeace id={id} />
+          )}
         </div>
       </div>
     </div>

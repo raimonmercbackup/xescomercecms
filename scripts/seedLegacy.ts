@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import artworks from '../src/data/GalleryData'
 import news from '../src/data/NewsData'
 import videos from '../src/data/VideoData'
+import music from '../src/data/MusicData'
 import { categoryPhotos } from '../src/data/StaticSiteData'
 import catTranslations from '../public/locales/cat/translation.json'
 import esTranslations from '../public/locales/es/translation.json'
@@ -193,7 +194,7 @@ async function ensureMedia(
 
 async function createLocalizedDocument(
   payload: Awaited<ReturnType<typeof getPayload>>,
-  collection: 'categories' | 'artworks' | 'news' | 'videos',
+  collection: 'categories' | 'artworks' | 'news' | 'videos' | 'musica',
   slug: string,
   sharedData: Record<string, unknown>,
   localizedData: Record<Locale, Record<string, unknown>>,
@@ -286,6 +287,20 @@ export async function seedGalleryOnly() {
   }
 }
 
+export async function seedMusicOnly() {
+  const payload = await getPayload({ config: await getSeedConfig() })
+  try {
+    const mediaId = createMediaResolver(payload)
+    await seedCategories(payload, mediaId, true, ['musica'])
+    const { imported, updated } = await seedMusicItems(payload, mediaId, true)
+    console.info(
+      `Music import complete: ${imported} imported, ${updated} existing entries completed with thumbnails, ${Object.keys(music).length - imported - updated} existing items left unchanged.`,
+    )
+  } finally {
+    await payload.destroy()
+  }
+}
+
 async function seedAll(payload: Awaited<ReturnType<typeof getPayload>>) {
   const mediaId = createMediaResolver(payload)
   const { categoryIds } = await seedCategories(payload, mediaId)
@@ -315,6 +330,8 @@ async function seedAll(payload: Awaited<ReturnType<typeof getPayload>>) {
       ) as Record<Locale, Record<string, unknown>>,
     )
   }
+
+  await seedMusicItems(payload, mediaId)
 
   const settingsMedia = {
     aboutImage: await mediaId(staticMedia.aboutImage, 'Xesco Mercé portrait'),
@@ -366,7 +383,7 @@ async function seedAll(payload: Awaited<ReturnType<typeof getPayload>>) {
   }
 
   console.info(
-    `Legacy content imported: ${Object.keys(artworks).length} artworks, ${Object.keys(news).length} news items, ${Object.keys(videos).length} videos, and ${categoryIds.size} categories.`,
+    `Legacy content imported: ${Object.keys(artworks).length} artworks, ${Object.keys(news).length} news items, ${Object.keys(videos).length} videos, ${Object.keys(music).length} music items, and ${categoryIds.size} categories.`,
   )
 }
 
@@ -422,11 +439,16 @@ async function seedCategories(
   payload: Awaited<ReturnType<typeof getPayload>>,
   mediaId: (assetPath: string, alt: string) => Promise<number | string>,
   skipExisting = false,
+  onlySlugs?: string[],
 ) {
   const categoryIds = new Map<string, number | string>()
   let imported = 0
 
-  for (const [order, [slug, thumbnail]] of Object.entries(categoryPhotos).entries()) {
+  const categories = Object.entries(categoryPhotos)
+    .map(([slug, thumbnail], order) => ({ slug, thumbnail, order }))
+    .filter(({ slug }) => !onlySlugs || onlySlugs.includes(slug))
+
+  for (const { order, slug, thumbnail } of categories) {
     const thumbnailUrl = typeof thumbnail === 'string' ? thumbnail : thumbnail.src
     const existing = await findDocument(payload, 'categories', slug)
     if (skipExisting && existing) {
@@ -462,6 +484,61 @@ async function seedCategories(
   }
 
   return { categoryIds, imported }
+}
+
+async function seedMusicItems(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  mediaId: (assetPath: string, alt: string) => Promise<number | string>,
+  skipExisting = false,
+) {
+  let imported = 0
+  let updated = 0
+
+  for (const [order, [slug, item]] of Object.entries(music).entries()) {
+    const existing = skipExisting ? await findDocument(payload, 'musica', slug) : null
+    if (existing) {
+      if (!existing.thumbnail) {
+        const thumbnailPath =
+          typeof item.thumbnail === 'string' ? item.thumbnail : item.thumbnail.src
+        const thumbnailId = await mediaId(thumbnailPath, item.name)
+        await payload.update({
+          collection: 'musica',
+          id: existing.id,
+          data: { thumbnail: thumbnailId },
+          overrideAccess: true,
+        })
+        updated += 1
+      }
+      continue
+    }
+
+    const thumbnailPath =
+      typeof item.thumbnail === 'string' ? item.thumbnail : item.thumbnail.src
+    const thumbnailId = await mediaId(thumbnailPath, item.name)
+
+    await createLocalizedDocument(
+      payload,
+      'musica',
+      slug,
+      {
+        order,
+        thumbnail: thumbnailId,
+        url: item.url,
+      },
+      Object.fromEntries(
+        locales.map((locale) => [
+          locale,
+          {
+            name: translate(item.name, locale),
+            description: translate(item.description, locale),
+          },
+        ]),
+      ) as Record<Locale, Record<string, unknown>>,
+    )
+    imported += 1
+  }
+
+  return { imported, updated }
 }
 
 async function seedArtworks(
